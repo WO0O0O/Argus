@@ -1,0 +1,68 @@
+{
+ "beta_to_btc": 0.28407997968627485,
+ "btc_buy_hold_return": 29.870928191417544,
+ "btc_buy_hold_sharpe": 1.1237614807699163,
+ "comparison": {
+  "beta": {
+   "gross": {
+    "excess_mean_bps_per_day": 1.215892750862701,
+    "excess_naive_t": 0.4162400349183919,
+    "return": 2.5142631796004413,
+    "sharpe": 1.1237614807699166
+   },
+   "net_funding": {
+    "excess_mean_bps_per_day": 2.6324011427230314,
+    "excess_naive_t": 0.9011573946705578,
+    "return": 1.4792098426731943,
+    "sharpe": 0.8368348751402775
+   }
+  },
+  "stored_notional_exposure": {
+   "gross": {
+    "excess_mean_bps_per_day": 3.7528475621460102,
+    "excess_naive_t": 1.2314025081757496,
+    "return": 1.0329110069207346,
+    "sharpe": 1.1237614807699166
+   },
+   "net_funding": {
+    "excess_mean_bps_per_day": 4.521602987657479,
+    "excess_naive_t": 1.4836502596424286,
+    "return": 0.6821827257493112,
+    "sharpe": 0.8368348751402781
+   }
+  },
+  "time_in_market": {
+   "gross": {
+    "excess_mean_bps_per_day": 3.621886245462663,
+    "excess_naive_t": 1.193318811712768,
+    "return": 1.0935375972399397,
+    "sharpe": 1.1237614807699163
+   },
+   "net_funding": {
+    "excess_mean_bps_per_day": 4.424079626187722,
+    "excess_naive_t": 1.457620997638652,
+    "return": 0.7181417488415243,
+    "sharpe": 0.8368348751402777
+   }
+  }
+ },
+ "correlation_with_btc": 0.545261510935905,
+ "days": 2464,
+ "from_day": 17897,
+ "funding_annual_pct_applied": 18.2,
+ "notes": [
+  "Descriptive and post hoc: chosen after seeing the results; no trial, no ledger line.",
+  "The strategy is net of engine costs and funding. 'gross' holds carry none; 'net_funding' holds are charged the profile's long funding on every day (UNVERIFIED), one entry cost ignored.",
+  "t is naive (ignores autocorrelation). The data cannot exclude zero excess where |t| is small."
+ ],
+ "scalings": {
+  "beta": 0.28407997968627485,
+  "stored_notional_exposure": 0.15417347819323432,
+  "time_in_market": 0.16087944173881674
+ },
+ "strategy": "p5bounce@none",
+ "strategy_mean_bps_per_day": 6.7637141683532604,
+ "strategy_return": 2.6475554086942332,
+ "strategy_sharpe": 0.7470363897296893,
+ "to_day": 20360
+}

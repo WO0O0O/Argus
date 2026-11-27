@@ -1,0 +1,3 @@
+sha256  4312e1ea7cc557203d0bd11e962e368a04a6fa896f2252032bdb6ab2a33e8bd5
+status  8 families APPROVED by Daniel 2026-11-11 (buyhold sma donchian voltarget rsi2 bollinger reversal v1a; original file hash d34939dc50e9e6bb972607a050adfe009cbd8124d98c87c524c9e26904f9bef7).
+status  ADDED 2026-11-11 under work order 2 by Grievous, pending Daniel's review in MORNING_SUMMARY: dan2 (leverage 4.0 = v1c margin setting, see its leverage_note).

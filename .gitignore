@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Credentials (never committed)
+config/credentials.env
+.env
+
+# Downloaded market data and runtime caches (reproducible, see scripts/fetch_*.py)
+data/raw/
+data/replay/
+data/alerts/
+data/news_impact/
+data/brief/
+data/exploratory/
+
+# Personal data: trade journal and real-trade attribution output
+data/journal/
+data/attribution/
+context/trad-data-*.csv
+context/DAN_PLAYBOOK.md
+
+# Screenshot scratch
+/screenshots/
+docs/img/_scratch/
+*.scratch.png
+
+# Runtime pid and log files (two historical run logs are kept on purpose)
+*.pid
+*.log
+!data/phase4_run.log
+!data/phase5_run.log

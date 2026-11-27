@@ -1,0 +1,2 @@
+sha256: 1f85a22132ec16caed40c4cd2078532497ffbbc8e803611eb177c4585a9c3e13
+recorded_by: Grievous 2026-11-11 (amended after Droideka review, before any run); awaiting Droideka re-review

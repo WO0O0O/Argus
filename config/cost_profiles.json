@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "retrieved": "2026-11-14",
+  "status_note": "ALL figures are UNVERIFIED until confirmed against a live broker account (MT5: right-click BTCUSD in Market Watch, Specification; and the account statement). Published Vantage figures for BTCUSD were mostly NOT FOUND (the specification and swap pages return 403 to automated fetches and the marketing pages give no BTC numbers); the calibrated profile therefore rests on MEASUREMENTS from a real retail CFD account (data not included), reproducible with scripts/derive_vantage_costs.py. Old ledger rows keep their PLACEHOLDER label: a run's cost case is recorded by name in its results file and by its cost numbers in the ledger config, and neither is changed by this file.",
+  "profiles": {
+    "placeholder_s10f5": {
+      "label": "PLACEHOLDER (Phase 3 and 4 primary): 10 bps round trip, 5% yearly funding",
+      "status": "PLACEHOLDER",
+      "round_trip_bps": 10.0,
+      "funding_long_annual_pct": 5.0,
+      "funding_short_annual_pct": 5.0,
+      "note": "Identical to registry scenario S10F5. Kept so the label of old runs stays meaningful. Not calibrated to anything."
+    },
+    "vantage_btc_v1": {
+      "label": "Vantage BTCUSD, measured from a real retail CFD account (data not included), UNVERIFIED",
+      "status": "UNVERIFIED",
+      "round_trip_bps": 3.0,
+      "funding_long_annual_pct": 18.2,
+      "funding_short_annual_pct": 0.0,
+      "contract_size_btc_per_lot": 1.0,
+      "min_lot": 0.01,
+      "commission_per_lot_per_side_usd": 0.0,
+      "derivation": {
+        "round_trip_bps": "measured round-trip friction 2.91 bps (95% bootstrap CI 2.30 to 3.53), BUY trades, entry and exit prices against the Coinbase 1m feed; rounded to 3.0. Includes slippage on stops and limits, so it is not a pure spread.",
+        "funding_long_annual_pct": "trades held over the server-midnight rollover were charged 0.066 to 0.074 percent of position value per night (mean 0.070); charged on Mon, Tue, Thu and Fri nights, NOT on Sat or Sun nights (9 such trades); 0.070 x 5 nights x 52 weeks = 18.2 percent a year. Wednesday nights were not observed.",
+        "funding_short_annual_pct": "NOT OBSERVED: every observed short trade lasted minutes. Set to 0 because every strategy in this project is long only; do not rely on it.",
+        "commission_per_lot_per_side_usd": "0.00 on every observed BTCUSD trade (account type with spread-only pricing)."
+      },
+      "note": "The engine charges funding per hour held on every calendar day; the broker charges a lump sum at the 21:00 UTC rollover on five nights a week. The 18.2 percent figure is the weekly average, so intraday trades flat before the rollover pay nothing in reality and slightly more here only if they cross it."
+    },
+    "vantage_btc_v1_stress": {
+      "label": "Vantage BTCUSD stress case (about double), UNVERIFIED, analytic use only",
+      "status": "UNVERIFIED",
+      "round_trip_bps": 6.0,
+      "funding_long_annual_pct": 25.0,
+      "funding_short_annual_pct": 0.0,
+      "note": "Not run through the engine in Phase 5 (every cost case is a counted trial). Used only for the analytic cost-stress estimate in the report."
+    }
+  },
+  "figures": [
+    {"name": "BTCUSD spread, Standard STP, typical", "value": null, "kind": "not_found", "status": "UNVERIFIED",
+     "source_url": "https://www.forexbrokers.com/reviews/vantage", "retrieved": "2026-11-14",
+     "note": "NOT FOUND. Reviews list the spread only as variable or floating (https://brokeranalysis.com/broker-review/vantage/btcusd-spread/, updated 2026-10-09). The only account average on the review page is EUR/USD 1.4 pips."},
+    {"name": "BTCUSD round-trip friction measured on a real retail CFD account (data not included)", "value": "2.91 bps (CI 2.30 to 3.53), about 33 USD at a mean price of 114,984", "kind": "measured", "status": "UNVERIFIED",
+     "source_url": "private trade log (not included) with data/raw/coinbase_btcusd_1m.csv (scripts/derive_vantage_costs.py)", "retrieved": "2026-11-14",
+     "note": "BUY trades only. Not Vantage's published spread; includes slippage; the reference feed is Coinbase, not Vantage."},
+    {"name": "BTCUSD spread, Raw ECN", "value": null, "kind": "not_found", "status": "UNVERIFIED",
+     "source_url": "https://global.vantagehelpcenter.com/hc/en-us/articles/10574121559951", "retrieved": "2026-11-14",
+     "note": "NOT FOUND for BTC. Vantage describes Raw ECN as spreads from 0.0 pips (FX) plus commission; the page itself was only seen as a search snippet."},
+    {"name": "Commission, Standard STP", "value": "0", "kind": "published_secondary_and_measured", "status": "UNVERIFIED",
+     "source_url": "https://www.fxstreet.com/brokers/reviews/vantage", "retrieved": "2026-11-14",
+     "note": "Reviews: zero commission, cost is in the spread. Measured: 0.00 on every observed trade."},
+    {"name": "Commission, Raw ECN", "value": "3.00 USD per lot per side (6.00 round turn)", "kind": "published_secondary", "status": "UNVERIFIED",
+     "source_url": "https://global.vantagehelpcenter.com/hc/en-us/articles/10574121559951", "retrieved": "2026-11-14",
+     "note": "Also https://brokeranalysis.com/broker-review/vantage/btcusd-spread/ ($3 per lot, BTC/USD, Raw ECN). Whether 1 lot of BTC carries the same fee as an FX lot is not confirmed. At 1 BTC per lot and a price near 115,000 it is about 0.26 bps of price per side (0.52 bps round turn): small next to the measured 2.9 bps friction, but about 18 percent of it, so not zero on a Raw ECN account."},
+    {"name": "Swap long (overnight), BTCUSD", "value": "0.070 percent of position value per charged night (range 0.066 to 0.074), about 18.2 percent a year at 5 charged nights a week", "kind": "measured", "status": "UNVERIFIED",
+     "source_url": "private trade log (not included) (scripts/derive_vantage_costs.py)", "retrieved": "2026-11-14",
+     "note": "Charged on weekday nights, no charge on Sat or Sun nights; Wednesday not observed. Published MT5 swap values NOT FOUND. CONFLICT: https://plus.vantagemarkets.com/premium-trading/markets/cryptocurrency/ advertises crypto CFDs with 'zero funding rate', which does not match the swaps charged on the observed account (it probably describes the Perpetual account type)."},
+    {"name": "Swap short, BTCUSD", "value": null, "kind": "not_found", "status": "UNVERIFIED",
+     "source_url": "private trade log (not included)", "retrieved": "2026-11-14",
+     "note": "NOT FOUND and not observable: every observed short trade lasted minutes. Irrelevant to long-only strategies."},
+    {"name": "Contract size", "value": "1 lot = 1 BTC", "kind": "published_secondary_and_measured", "status": "UNVERIFIED",
+     "source_url": "https://www.vantagemarkets.com/au-resources/pdf/Vantage_Global_Prime_Pty_Ltd_Product_Disclosure_Statement_Retail_Client.pdf?v=20221207", "retrieved": "2026-11-14",
+     "note": "Seen as a 2022 PDS snippet (the PDF returned 403). Measured: PnL in account currency / (price move x lots) is 0.733 to 0.757, i.e. an account-currency conversion rate, so 1 lot = 1 BTC."},
+    {"name": "Minimum lot", "value": "0.01 (smallest seen)", "kind": "measured", "status": "UNVERIFIED",
+     "source_url": "private trade log (not included)", "retrieved": "2026-11-14",
+     "note": "Published minimum NOT FOUND. Smallest trade in the export is 0.01 lot; largest 3.0 (not a limit)."},
+    {"name": "Leverage on crypto CFDs", "value": "up to 200x (marketing page); 1:500 maximum (BrokerAnalysis, VFSC entity); 30:1 UK and AU to 1000:1 or 2000:1 offshore (ForexBrokers)", "kind": "published_secondary", "status": "UNVERIFIED",
+     "source_url": "https://plus.vantagemarkets.com/premium-trading/markets/cryptocurrency/", "retrieved": "2026-11-14",
+     "note": "Also https://www.forexbrokers.com/reviews/vantage and https://brokeranalysis.com/broker-review/vantage/btcusd-spread/. Depends on the Vantage entity; the official figure for the observed account was not found. Margin as low as 0.5 percent of value is advertised."},
+    {"name": "Trading hours, BTCUSD", "value": "24/7 on regular accounts", "kind": "published_secondary_and_measured", "status": "UNVERIFIED",
+     "source_url": "https://www.forexbrokers.com/reviews/vantage", "retrieved": "2026-11-14",
+     "note": "Measured: about a fifth of trades opened on a weekend. Weekend spreads can be much wider (generic, not Vantage: https://fxnx.com/en/blog/btcusd-cfd-contract-specs-lot-size-margin-weekend-swap)."},
+    {"name": "Retail availability by entity", "value": "crypto CFD availability and leverage depend on the regulated entity behind the account", "kind": "published_secondary", "status": "UNVERIFIED",
+     "source_url": "https://www.forexbrokers.com/reviews/vantage", "retrieved": "2026-11-14",
+     "note": "Context only: the entity behind an account affects leverage and spread."}
+  ]
+}

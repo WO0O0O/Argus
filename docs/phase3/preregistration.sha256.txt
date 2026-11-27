@@ -1,0 +1,3 @@
+preregistration.md sha256: 38f2c3b2b4c3c5349ed49759a02b663ba95c2630aa81f79fbae0cdda5ce1445a
+recorded_utc: 2026-10-15T21:40:01Z
+note: recorded before src/strategies/ or tests/strategies/ or scripts/phase3_run.py existed; no Phase 3 result had been computed.

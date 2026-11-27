@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "status": "PENDING the owner's sign-off of the test method (docs/HOW_WE_TEST.md). Archiving only HIDES a family in the app by default. Nothing is deleted, every run stays in the ledger and in the trial count, and the deflated Sharpe is still corrected for all of them.",
+  "archived": {
+    "rsi2": {
+      "date": "2026-11-11",
+      "reason": "Null verdict at the pre-registered tests: no variant passed, deflated Sharpe under 0.1%, best variant lost money since 2019 at placeholder costs."
+    },
+    "bollinger": {
+      "date": "2026-11-11",
+      "reason": "Null verdict: no variant passed, deflated Sharpe under 0.1%, both variants lost most of the account at placeholder costs."
+    },
+    "reversal": {
+      "date": "2026-11-11",
+      "reason": "Null verdict: no variant passed, deflated Sharpe under 0.1%, every variant lost money at placeholder costs."
+    },
+    "v1a": {
+      "date": "2026-11-11",
+      "reason": "Null verdict: the simple dip buyer, ungated, did not pass; deflated Sharpe under 0.1% and both variants lost money at placeholder costs. Regime-gated versions are tested separately (work order 2)."
+    },
+    "v1c": {
+      "date": "2026-11-11",
+      "reason": "Null verdict: none of the 21 variants passed; deflated Sharpe under 0.1%. Best variants were about break-even at placeholder costs. Regime-gated versions are tested separately."
+    },
+    "gdan2": {
+      "date": "2026-11-11",
+      "reason": "Null verdict: all 24 Dan Strat 2.0 variants (with and without regime gates) lost money at placeholder costs; deflated Sharpe effectively 0."
+    },
+    "gv1a": {
+      "date": "2026-11-11",
+      "reason": "Null verdict: the simple dip buyer with regime gates did not pass; best variant about break-even, deflated Sharpe under 0.01%."
+    },
+    "grsi2": {
+      "date": "2026-11-11",
+      "reason": "Null verdict: no RSI-2 variant passed any of the deflated-Sharpe or confidence-interval gates; its best raw gains were all in 2019-2021."
+    },
+    "gbol": {
+      "date": "2026-11-11",
+      "reason": "Null verdict: the Bollinger dip buyer lost money with and without regime gates."
+    }
+  }
+}

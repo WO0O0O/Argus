@@ -1,0 +1,7 @@
+sha256  bec9931f644641f7eadbd7b47e3157b739c90ab01ac7f515c0cb093cdd241187
+file  docs/phase2/holdout.json
+status  CONFIRMED
+holdout_id  binance_btcusdt_1m_last12m_v1
+confirmed_by  Daniel in chat on 2026-10-15 (relayed by the main session; not independently verified; Daniel to commit this file)
+recorded_utc  2026-10-16T10:00:48Z
+recorded_by  Job N (General Grievous), self-recorded after the status_note wording change; commit it so the hash is not producer-only

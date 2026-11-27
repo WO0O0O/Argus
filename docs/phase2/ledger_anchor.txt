@@ -1,0 +1,5 @@
+ledger  data/ledger/trials.jsonl
+count  461
+head_hash  be4f8b1aa193dc41ec6c0ef16ad728b2108884a8a801e8f9e8145b13472693e4
+recorded_utc  2026-11-27T19:01:19Z
+recorded_by  public re-anchor (one private informational row removed; code hashes re-registered)

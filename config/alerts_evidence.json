@@ -1,0 +1,18 @@
+{
+  "version": 3,
+  "note": "Evidence tier shown in EVERY alert message and forward-log row. Only the owner upgrades or reclassifies a strategy, by adding its 16-hex key (printed by scripts/alerts.py) to 'strategies'. Nothing is upgraded: no strategy has passed the pre-registered gates in docs/HOW_WE_TEST.md. A strategy not listed is UNPROVEN, which means NOT TESTED as this exact setup. UNPROVEN_FAILED is for a setup that was tested and failed the gates. Families that failed are also floored to UNPROVEN_FAILED in code (src/alerts/evidence.py FAILED_FAMILIES).",
+  "default": "UNPROVEN",
+  "tiers": {
+    "INFORMATION": "INFORMATION: market context, not a trade signal",
+    "UNPROVEN": "UNPROVEN: this exact setup has not been tested against the pre-registered gates (related Dan Strat variants in Phases 3 and 4 did not pass them), costs unverified, no forward evidence yet",
+    "UNPROVEN_FAILED": "UNPROVEN: this setup was tested and failed the pre-registered gates in backtest, costs unverified, no forward evidence yet",
+    "DEV_PASSED_HOLDOUT_UNTESTED": "PASSED development gates; sealed holdout NOT yet tested; costs unverified",
+    "CONFIRMED": "CONFIRMED: passed development gates and the sealed holdout test (never assigned yet)"
+  },
+  "strategies": {
+    "9d0b5eb9bec523d5": "UNPROVEN_FAILED"
+  },
+  "reasons": {
+    "9d0b5eb9bec523d5": "Dan Strat 2.0 E1, 5% loss limit, no regime gate: Phase 4 (gdan2 variants) and Phase 5 (p5dan2@none, -45%, deflated Sharpe 0) both failed the pre-registered gates. See docs/phase5/results.md and docs/DECISIONS.md D23, D38."
+  }
+}

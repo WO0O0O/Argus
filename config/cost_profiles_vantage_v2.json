@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "retrieved": "2026-11-24",
+  "status_note": "NEW file. config/cost_profiles.json (v1) is unchanged and is still the only file the engine and the Phase 5 hashes read. Nothing loads this file yet (documentation and the playbook arithmetic point at it). Swap figures were supplied on 2026-11-24 as quoted from a Vantage platform; the sign convention (negative = charged, positive = credited) and every contract size / point size are UNVERIFIED until read off the MT5 symbol specification. Spread and friction are UNKNOWN where no data exists (gold, NAS100): no guess is recorded.",
+  "profiles": {
+    "vantage_btcusd_v2": {
+      "label": "Vantage BTCUSD, swap as quoted 2026-11-24, UNVERIFIED",
+      "status": "UNVERIFIED",
+      "swap_type": "percentage_of_current_price_per_year",
+      "swap_long_annual_pct": -20.0,
+      "swap_short_annual_pct": 0.0,
+      "triple_swap_day": "FRIDAY",
+      "triple_swap_note": "v1 assumed Wednesday (Wednesday nights were never observed). The quoted figure says Friday. Whether the charge covers 3 nights on Friday and how the year is divided (365 or other) is UNVERIFIED.",
+      "implied_long_pct_per_night": 0.0548,
+      "implied_long_pct_per_night_basis": "20 / 365, ARITHMETIC",
+      "round_trip_bps": 3.0,
+      "round_trip_bps_source": "kept from vantage_btc_v1 (measured 2.91 bps on a real retail CFD account (data not included), UNVERIFIED)",
+      "commission_per_lot_per_side_usd": 0.0,
+      "contract_size_btc_per_lot": 1.0,
+      "min_lot": 0.01,
+      "supersedes_for_swap": "vantage_btc_v1 (measured 0.070% per charged night, about 18.2% a year, Mon/Tue/Thu/Fri nights, not Sat/Sun). The two roughly agree on the yearly level; the v2 daily shape (every night, triple on Friday) differs from what the 13 measured trades showed. Not reconciled."
+    },
+    "vantage_xauusd_v2": {
+      "label": "Vantage XAUUSD (gold), swap as quoted 2026-11-24, UNVERIFIED",
+      "status": "UNVERIFIED",
+      "swap_type": "points",
+      "swap_long_points_per_lot_per_night": -72.69,
+      "swap_short_points_per_lot_per_night": 15.81,
+      "triple_swap_day": null,
+      "triple_swap_note": "none, as quoted",
+      "point_size": 0.01,
+      "point_size_status": "PROBABLE, UNVERIFIED (read 'Digits' / 'Point' in the MT5 specification)",
+      "contract_size_oz_per_lot": 100,
+      "contract_size_status": "PROBABLE, UNVERIFIED",
+      "implied_usd_per_lot_per_night": {"long": -72.69, "short": 15.81, "basis": "points x 0.01 USD x 100 oz, ARITHMETIC on the two UNVERIFIED sizes above; equals -0.7269 USD per oz per night long"},
+      "implied_long_pct_of_notional_per_night": 0.0202,
+      "implied_long_pct_per_year": 7.4,
+      "implied_basis": "at a stated gold price of 3,600 USD per oz (notional 360,000 USD per lot), x 365 nights, ARITHMETIC, UNVERIFIED; the share moves with the price",
+      "round_trip_bps": null,
+      "spread_and_friction": "UNKNOWN (no spread or trade data exists for gold)",
+      "commission_per_lot_per_side_usd": null
+    },
+    "vantage_nas100_v2": {
+      "label": "Vantage NAS100 (Nasdaq), swap as quoted 2026-11-24, UNVERIFIED",
+      "status": "UNVERIFIED",
+      "swap_type": "usd_per_lot_per_night",
+      "swap_long_usd_per_lot_per_night": -5.4353,
+      "swap_short_usd_per_lot_per_night": 1.0673,
+      "triple_swap_day": null,
+      "triple_swap_note": "not stated; UNKNOWN",
+      "contract_size": null,
+      "contract_size_status": "UNVERIFIED (read from the MT5 specification; without it the swap cannot be turned into a share of notional)",
+      "round_trip_bps": null,
+      "spread_and_friction": "UNKNOWN (no spread or trade data exists for NAS100)",
+      "commission_per_lot_per_side_usd": null
+    }
+  },
+  "sign_convention": "As quoted: negative = the account pays, positive = the account receives. UNVERIFIED against an account statement. Shorts: BTC short is 0; gold and NAS100 shorts show a small credit.",
+  "to_close_unverified": [
+    "MT5 > Market Watch > right-click symbol > Specification, for BTCUSD, XAUUSD, NAS100: Contract size, Digits/Point size, Minimum volume, Volume step, Swap type, Swap long, Swap short, Swap 3-days (which weekday), Swap rollover time.",
+    "Market Watch spread for XAUUSD and NAS100 at three times of day (Asia, London, New York open), and during a news release.",
+    "One real overnight charge on the account statement per symbol, to confirm sign and size."
+  ]
+}

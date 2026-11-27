@@ -1,0 +1,99 @@
+{
+  "costs": {
+    "banner": "UNCALIBRATED COSTS: no cost calibration record exists; results are not cost-realistic. This flag flips only when a calibration record is added to 04.",
+    "calibrated": false
+  },
+  "generatedAt": "2026-10-26T07:33:20Z",
+  "holdout": {
+    "id": "fixture_holdout_v1",
+    "pinHashMatches": true,
+    "status": "CONFIRMED",
+    "unlocked": false
+  },
+  "inputHashes": {
+    "holdoutPinFileSha256": "58ff8eb05663a50619fbee9afb68a6fdec3eb881785d27727bc762cb44043fb3",
+    "holdoutPinRecordedSha256": "58ff8eb05663a50619fbee9afb68a6fdec3eb881785d27727bc762cb44043fb3",
+    "latestRunDataHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "ledgerHead": "f84547793bc3a534e9a5d8789767a2726b9f50c91513ce2ac28cea49135ffe99"
+  },
+  "kind": "ledger-status",
+  "ledger": {
+    "anchorMatch": true,
+    "headHash": "f84547793bc3a534e9a5d8789767a2726b9f50c91513ce2ac28cea49135ffe99",
+    "lineCount": 5
+  },
+  "runs": [
+    {
+      "configHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "costScenario": "cost_scale_1",
+      "dataHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "id": "run-0",
+      "informational": false,
+      "ledgerLineIndex": 0,
+      "metrics": {
+        "maxDrawdownFraction": 0.25,
+        "sharpeDailyAnn": 0.5,
+        "totalReturn": 0.1
+      },
+      "split": "dev_view",
+      "strategyId": "alpha@A"
+    },
+    {
+      "configHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "costScenario": "cost_scale_1.5",
+      "dataHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "id": "run-1",
+      "informational": false,
+      "ledgerLineIndex": 1,
+      "metrics": {
+        "maxDrawdownFraction": 0.3,
+        "sharpeDailyAnn": null,
+        "totalReturn": -0.05
+      },
+      "split": "dev_view",
+      "strategyId": "alpha@A"
+    },
+    {
+      "configHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "costScenario": "cost_scale_1",
+      "dataHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "id": "run-3",
+      "informational": true,
+      "ledgerLineIndex": 3,
+      "metrics": {
+        "maxDrawdownFraction": 0.1,
+        "sharpeDailyAnn": 1.2,
+        "totalReturn": 0.2
+      },
+      "split": "replay_informational",
+      "strategyId": "beta@B"
+    },
+    {
+      "configHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "costScenario": "cost_scale_2",
+      "dataHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "id": "run-4",
+      "informational": false,
+      "ledgerLineIndex": 4,
+      "metrics": {
+        "maxDrawdownFraction": 0.5,
+        "sharpeDailyAnn": -0.4,
+        "totalReturn": -0.3
+      },
+      "split": "dev_view",
+      "strategyId": "beta@B"
+    }
+  ],
+  "runsSummary": {
+    "included": 4,
+    "total": 4
+  },
+  "schemaVersion": 1,
+  "state": "OK",
+  "trials": {
+    "count": 3,
+    "distinct": 3,
+    "informational": 1,
+    "runLinesTotal": 4
+  }
+}

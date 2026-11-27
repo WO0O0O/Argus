@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "pinned": "2026-11-25, before any outcome was observed; changing a value means a new version and a new decision line (D52)",
+  "coinbase_premium_pct": 0.15,
+  "oi_change_pct": 2.0,
+  "oi_change_window_minutes": 60,
+  "asia_utc": [0, 8],
+  "debounce_minutes": 120,
+  "poll_seconds": 120,
+  "note": "Context only, untested. Mac pop-up only (osascript), never Telegram. Thresholds are judgement, not fitted."
+}

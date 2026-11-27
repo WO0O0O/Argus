@@ -1,0 +1,13 @@
+{
+  "holdout_id": "binance_btcusdt_1m_last12m_v1",
+  "status": "CONFIRMED",
+  "status_note": "accepted by Daniel in chat on 2026-10-15 (relayed by the main session; not independently verified; Daniel to commit this file). Proposed by General Grievous in Job J. Never unlocked. unlock() additionally requires that the sha256 of this file equals the value recorded in docs/phase2/holdout_pin.sha256.txt (any later edit of this file blocks unlock until a reviewed change re-records it), a valid ledger chain matching docs/phase2/ledger_anchor.txt, and the project ledger.",
+  "symbol": "BTCUSDT",
+  "holdout_start_utc": "2025-10-01T00:00:00Z",
+  "holdout_start_epoch": 1759276800,
+  "last_bar_open_utc_in_current_data": "2026-09-30T23:59:00Z",
+  "rows_in_current_data": 525600,
+  "rule": "the most recent 12 complete calendar months of the Binance spot BTCUSDT 1m data present when this file was written (2025-10 to 2026-09, 0 missing minutes per data/raw/binance/MANIFEST.json); it starts after the Phase 1 log window (13 Jun to 22 Sep 2025) and the Coinbase file (ends 26 Sep 2025)",
+  "embargo_bars": "not pinned here: chosen when the Phase 3 design is registered; the search region is ts < start - embargo_bars*60 s (a BAR COUNT, not wall time, see design.addendum.md)",
+  "ledger_rule": "unlock() is accepted once per holdout_id, only against the project ledger data/ledger/trials.jsonl, only when status is CONFIRMED"
+}

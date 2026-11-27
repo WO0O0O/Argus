@@ -1,0 +1,75 @@
+date_utc,time_utc,region,event,category,impact,actual_vs_expected_if_known,source_url,verified
+2025-06-10,06:00,UK,ONS Labour market (Feb-Apr),labour,med,,https://www.ons.gov.uk/releases/uklabourmarketjune2025,Y
+2025-06-11,12:30,US,CPI and core CPI (May),inflation,high,"actual: headline +0.1% m/m, 2.4% y/y; core +0.1% m/m, 2.8% y/y; consensus not sourced",https://www.bls.gov/news.release/archives/cpi_06112025.htm,Y
+2025-06-12,06:00,UK,ONS monthly GDP (April),growth,med,,https://www.ons.gov.uk/releases/gdpmonthlyestimateukapril2025,Y
+2025-06-12,12:30,US,PPI (May),inflation,med,,https://www.bls.gov/schedule/2025/home.htm,Y
+2025-06-13,,Global,"Israel strikes Iran; start of Israel-Iran escalation (date from memory, time not sourced)",geopolitics,high,BTC fell on escalation; exact move not sourced,https://thedefiant.io/news/markets/bitcoin-slides-below-103000-israel-strikes-on-iran-trigger-1-billion-crypto-dac218a7,N
+2025-06-17,12:30,US,Retail sales (May),consumption,med,,https://www.census.gov/retail/marts/www/marts_current.pdf,N
+2025-06-17,,US,GENIUS Act passes Senate 68-30,crypto_regulation,med,,https://en.wikipedia.org/wiki/GENIUS_Act,N
+2025-06-18,06:00,UK,ONS CPI (May),inflation,high,,https://www.ons.gov.uk/releases/consumerpriceinflationukmay2025,Y
+2025-06-18,18:00,US,FOMC decision and SEP,central_bank,high,actual: held 4.25-4.50%; no dissents (statement 2:00pm EDT),https://www.federalreserve.gov/newsevents/pressreleases/monetary20250618a.htm,Y
+2025-06-19,11:00,UK,BoE MPC decision,central_bank,high,"actual: Bank Rate held 4.25%, vote 6-3 (3 for cut); time from memory",https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2025/june-2025,N
+2025-06-22,,Global,"US strikes on Iranian nuclear sites (evening 21 Jun US time); BTC below ~100-103k, crypto liquidations roughly 0.5-1.0bn reported (sources disagree)",geopolitics,high,,https://thedefiant.io/news/markets/bitcoin-slides-below-102000-israel-iran-clash-triggers-500-million-crypto-8f152786,N
+2025-06-23,,Global,Trump announces Israel-Iran ceasefire (Monday evening US time); BTC rallies to ~105-106k,geopolitics,high,BTC reported +5% on day; ~408m liquidations reported,https://decrypt.co/326577/bitcoin-ethereum-xrp-spike-trump-says-iran-israel-ceasefire,N
+2025-06-24,14:00,US,Powell semiannual testimony to House (approx date/time from memory),central_bank,med,,https://www.federalreserve.gov/newsevents/testimony.htm,N
+2025-06-25,14:00,US,Powell semiannual testimony to Senate (approx date/time from memory),central_bank,med,,https://www.federalreserve.gov/newsevents/testimony.htm,N
+2025-06-26,12:30,US,GDP Q1 2025 third estimate,growth,med,,https://www.bea.gov/news/schedule/full-2025,Y
+2025-06-27,12:30,US,Personal Income and Outlays incl PCE inflation (May),inflation,high,,https://www.bea.gov/news/schedule/full-2025,Y
+2025-07-01,14:00,US,JOLTS (May),labour,low,,https://www.bls.gov/schedule/2025/home.htm,Y
+2025-07-01,14:00,US,ISM Manufacturing PMI (June),growth,med,,https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/,N
+2025-07-03,12:30,US,Nonfarm payrolls and unemployment rate (June),labour,high,actual: NFP +147k; unemployment 4.1%; consensus not sourced,https://www.bls.gov/news.release/archives/empsit_07032025.htm,Y
+2025-07-03,14:00,US,ISM Services PMI (June),growth,med,,https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/,N
+2025-07-07,,US,Trump tariff letters begin; reciprocal tariff pause extended to 1 Aug (original 9 Jul deadline),tariffs,high,,https://www.bhfs.com/insight/president-trump-sends-letters-updating-tariffs-extends-reciprocal-tariff-pause-to-aug-1/,N
+2025-07-09,18:00,US,FOMC minutes (June 17-18 meeting),central_bank,med,,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,N
+2025-07-09,,US,Original 90-day reciprocal tariff pause end date; Brazil 50% tariff letter,tariffs,med,,https://www.bhfs.com/insight/president-trump-sends-letters-updating-tariffs-extends-reciprocal-tariff-pause-to-aug-1/,N
+2025-07-10,,US,Canada 35% tariff letter effective 1 Aug,tariffs,med,,https://www.bhfs.com/insight/president-trump-sends-letters-updating-tariffs-extends-reciprocal-tariff-pause-to-aug-1/,N
+2025-07-11,06:00,UK,ONS monthly GDP (May),growth,med,,https://www.ons.gov.uk/releases/gdpmonthlyestimateukmay2025,Y
+2025-07-14,,Global,BTC record high ~123k mid-July (exact date not confirmed; 14 Jul from memory),crypto_market,med,"Barchart: ~123,055 mid-July peak",https://www.barchart.com/story/news/34334644/how-high-can-bitcoin-rise-or-how-low-can-it-fall,N
+2025-07-15,12:30,US,CPI and core CPI (June),inflation,high,"actual: headline +0.3% m/m, 2.7% y/y; core +0.2% m/m, 2.9% y/y; consensus not sourced",https://www.bls.gov/news.release/archives/cpi_07152025.htm,Y
+2025-07-16,06:00,UK,ONS CPI (June),inflation,high,,https://www.ons.gov.uk/releases/consumerpriceinflationukjune2025,Y
+2025-07-16,12:30,US,PPI (June),inflation,med,,https://www.bls.gov/schedule/2025/home.htm,Y
+2025-07-17,06:00,UK,ONS Labour market (Mar-May),labour,med,,https://www.ons.gov.uk/releases/uklabourmarketjuly2025,Y
+2025-07-17,12:30,US,Retail sales (June),consumption,med,,https://www.census.gov/retail/marts/www/marts_current.pdf,N
+2025-07-17,,US,GENIUS Act passes House 308-122,crypto_regulation,med,,https://en.wikipedia.org/wiki/GENIUS_Act,N
+2025-07-18,,US,GENIUS Act signed into law (stablecoins),crypto_regulation,high,,https://en.wikipedia.org/wiki/GENIUS_Act,N
+2025-07-24,11:15,EU,ECB monetary policy decision,central_bank,high,"actual: rates unchanged, deposit facility 2.00%; press conference 14:45 CEST per page; decision time from memory",https://www.ecb.europa.eu/press/pr/date/2025/html/ecb.mp250724~50bc70e13f.en.html,N
+2025-07-29,14:00,US,JOLTS (June),labour,low,,https://www.bls.gov/schedule/2025/home.htm,Y
+2025-07-30,12:30,US,GDP Q2 2025 advance estimate,growth,high,,https://www.bea.gov/news/schedule/full-2025,Y
+2025-07-30,18:00,US,FOMC decision,central_bank,high,actual: held 4.25-4.50%; Bowman and Waller dissented favouring 25bp cut,https://www.federalreserve.gov/newsevents/pressreleases/monetary20250730a.htm,Y
+2025-07-31,12:30,US,Personal Income and Outlays incl PCE inflation (June),inflation,high,,https://www.bea.gov/news/schedule/full-2025,Y
+2025-07-31,,US,Executive Order 14326 signed modifying reciprocal tariff rates; effective 7 days later (7 Aug),tariffs,high,,https://www.whitehouse.gov/presidential-actions/2025/07/further-modifying-the-reciprocal-tariff-rates/,N
+2025-08-01,12:30,US,Nonfarm payrolls and unemployment rate (July),labour,high,"actual: NFP +73k; unemployment 4.2%; May revised to +19k, June to +14k (-258k combined); consensus not sourced",https://www.bls.gov/news.release/archives/empsit_08012025.htm,Y
+2025-08-01,14:00,US,ISM Manufacturing PMI (July),growth,med,,https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/,N
+2025-08-01,,US,Original reciprocal tariff deadline (1 Aug); same day weak NFP and Trump fires BLS commissioner McEntarfer,tariffs,high,,https://fortune.com/2025/08/01/trump-fires-erika-mcentarfer-bureau-labor-statistics-chief,N
+2025-08-05,14:00,US,ISM Services PMI (July),growth,med,,https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/,N
+2025-08-07,04:01,US,"New reciprocal tariff rates take effect (12:01am EDT, derived as 7 days after EO 14326)",tariffs,high,,https://www.whitehouse.gov/presidential-actions/2025/07/further-modifying-the-reciprocal-tariff-rates/,N
+2025-08-07,11:00,UK,BoE MPC decision and Monetary Policy Report,central_bank,high,"actual: Bank Rate cut to 4.00%, vote 5-4; time from memory",https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2025/august-2025,N
+2025-08-07,,US,Trump EO on alternative assets incl crypto in 401(k) plans (one outlet dates 8 Aug),crypto_regulation,med,,https://www.theblock.co/post/366046/trump-signs-executive-order-allowing-401k-plans-to-include-digital-assets,N
+2025-08-12,06:00,UK,ONS Labour market (Apr-Jun),labour,med,,https://www.ons.gov.uk/releases/uklabourmarketaugust2025,Y
+2025-08-12,12:30,US,CPI and core CPI (July),inflation,high,"actual: headline +0.2% m/m, 2.7% y/y; core +0.3% m/m, 3.1% y/y; consensus not sourced",https://www.bls.gov/news.release/archives/cpi_08122025.htm,Y
+2025-08-14,06:00,UK,ONS monthly GDP (June) (same day as Q2 first estimate; not separately checked),growth,med,,https://www.ons.gov.uk/releases/gdpmonthlyestimateukjune2025,Y
+2025-08-14,12:30,US,PPI (July),inflation,med,,https://www.bls.gov/schedule/2025/home.htm,Y
+2025-08-14,,Global,BTC all-time high ~124.1k then dips below 121k after hot PPI,crypto_market,high,"Forklog: high $124,128",https://forklog.com/en/bitcoin-hits-a-record-above-124000/,N
+2025-08-15,12:30,US,Retail sales (July),consumption,med,,https://www.census.gov/retail/marts/www/marts_current.pdf,N
+2025-08-20,06:00,UK,ONS CPI (July),inflation,high,,https://www.ons.gov.uk/releases/consumerpriceinflationukjuly2025,Y
+2025-08-20,18:00,US,FOMC minutes (July 29-30 meeting),central_bank,med,,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,N
+2025-08-22,14:00,US,Powell Jackson Hole speech: Monetary Policy and the Fed's Framework Review,central_bank,high,actual: revised framework statement (flexible inflation targeting); said baseline outlook may warrant adjusting policy stance; time from memory,https://www.federalreserve.gov/newsevents/speech/powell20250822a.htm,N
+2025-08-28,12:30,US,GDP Q2 2025 second estimate,growth,med,,https://www.bea.gov/news/schedule/full-2025,Y
+2025-08-29,12:30,US,Personal Income and Outlays incl PCE inflation (July),inflation,high,,https://www.bea.gov/news/schedule/full-2025,Y
+2025-09-02,14:00,US,ISM Manufacturing PMI (August),growth,med,,https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/,N
+2025-09-03,14:00,US,JOLTS (July),labour,low,,https://www.bls.gov/schedule/2025/home.htm,Y
+2025-09-03,14:00,US,ISM Services PMI (August),growth,med,,https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/,N
+2025-09-05,12:30,US,Nonfarm payrolls and unemployment rate (August),labour,high,"actual: NFP +22k; unemployment 4.3%; June revised to -13k, July to +79k; consensus not sourced",https://www.bls.gov/news.release/archives/empsit_09052025.htm,Y
+2025-09-09,14:00,US,BLS preliminary annual payroll benchmark revision,labour,med,actual: -911k (-0.6%) for March 2025; time unverified (secondary),https://www.calculatedriskblog.com/2025/09/employment-preliminary-annual-benchmark.html,N
+2025-09-10,12:30,US,PPI (August),inflation,med,,https://www.bls.gov/schedule/2025/home.htm,Y
+2025-09-11,11:15,EU,ECB monetary policy decision,central_bank,high,"actual: rates unchanged, deposit facility 2.00%; time from memory",https://www.ecb.europa.eu/press/pr/date/2025/html/ecb.mp250911~6afb7a9490.en.html,N
+2025-09-11,12:30,US,CPI and core CPI (August),inflation,high,"actual: headline +0.4% m/m, 2.9% y/y; core +0.3% m/m, 3.1% y/y; consensus not sourced",https://www.bls.gov/news.release/archives/cpi_09112025.htm,Y
+2025-09-12,06:00,UK,ONS monthly GDP (July),growth,med,,https://www.ons.gov.uk/releases/gdpmonthlyestimateukjuly2025,Y
+2025-09-16,06:00,UK,ONS Labour market (May-Jul),labour,med,,https://www.ons.gov.uk/releases/uklabourmarketseptember2025,Y
+2025-09-16,12:30,US,Retail sales (August),consumption,med,,https://www.census.gov/retail/marts/www/marts_current.pdf,N
+2025-09-17,06:00,UK,ONS CPI (August),inflation,high,,https://www.ons.gov.uk/releases/consumerpriceinflationukaugust2025,Y
+2025-09-17,18:00,US,FOMC decision and SEP,central_bank,high,actual: cut 25bp to 4.00-4.25%; Miran dissented favouring 50bp,https://www.federalreserve.gov/newsevents/pressreleases/monetary20250917a.htm,Y
+2025-09-17,,US,SEC approves generic listing standards for crypto ETPs,crypto_regulation,med,,https://theblock.co/post/371157/sec-approves-new-exchange-listing-standards-fast-tracking-crypto-etf-listings,N
+2025-09-18,11:00,UK,BoE MPC decision,central_bank,high,"actual: Bank Rate held 4.00%, vote 7-2 (2 for cut); time from memory",https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2025/september-2025,N
+2025-09-22,,Global,"Largest liquidation day of 2025 to that point: ~1.7bn (CoinGlass via media), ~1.6bn longs; BTC ~112.9k",liquidations,high,,https://www.theblock.co/post/371560/crypto-liquidations-surpass-1-billion,N
+2025-09-25,12:30,US,GDP Q2 2025 third estimate and annual update,growth,med,,https://www.bea.gov/news/schedule/full-2025,Y

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "note": "Settings for scripts/alerts.py loop. Dry-run is the default and the only mode under launchd. Nothing here is a secret.",
+  "briefing_utc": "07:30",
+  "poll_seconds": 60,
+  "eval_days": 30,
+  "daily_seed": true,
+  "gbp_per_usd": 0.76,
+  "dry_run_strategies": [
+    {
+      "name": "Dan Strat 2.0 (E1, 5% loss limit, 08:00-17:00 window)",
+      "stop_pct": 0.02,
+      "request": {
+        "family": "dan2",
+        "params": {"entry": "E1", "drop": 0.01, "prox": 0.005, "buffer": 0.005, "reach": 0.03, "loss_limit": 0.05, "regime": "none", "session": "on", "macro": true, "blowoff": true}
+      }
+    }
+  ]
+}

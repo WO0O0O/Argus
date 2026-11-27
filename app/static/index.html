@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Argus</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">Argus</div>
+  <nav id="tabs">
+    <button data-tab="chart" class="tab">Chart</button>
+    <button data-tab="news" class="tab">News</button>
+    <button data-tab="strategies" class="tab">Strategies</button>
+    <button data-tab="lab" class="tab">Lab</button>
+  </nav>
+  <div class="market" id="market"></div>
+</header>
+<nav id="labnav" class="hidden" aria-label="Lab sections">
+  <div class="lbg">JOURNAL</div>
+  <button data-tab="journal" class="tab sub">Trade log</button>
+  <div class="lbg">FORWARD LOGS</div>
+  <button data-tab="forward" class="tab sub">Live records</button>
+  <div class="lbg">RESEARCH</div>
+  <button data-tab="overview" class="tab sub">Summary</button>
+  <button data-tab="runs" class="tab sub">Bench strategies</button>
+  <button data-tab="compare" class="tab sub">Compare</button>
+  <button data-tab="periods" class="tab sub">Periods</button>
+  <button data-tab="conditions" class="tab sub">Conditions</button>
+  <div class="lbg">COSTS</div>
+  <button data-tab="costs" class="tab sub">Costs</button>
+  <div class="lbg">METHOD</div>
+  <button data-tab="method" class="tab sub">How we test</button>
+  <div class="lbg">REPLAY</div>
+  <button data-tab="replay" class="tab sub">Replay</button>
+  <details id="labarch" class="labarch"><summary>ARCHIVE</summary>
+    <button data-tab="alerts" class="tab sub">Alerts (old)</button>
+    <button data-tab="channels" class="tab sub">Channels (old)</button>
+    <button data-tab="brief" class="tab sub">Brief (old)</button>
+  </details>
+</nav>
+<div id="statusbar"></div>
+<div id="sharedbanner" class="hidden"></div>
+<main>
+  <section id="view-chart" class="view"></section>
+  <section id="view-news" class="view"></section>
+  <section id="view-strategies" class="view"></section>
+  <section id="view-forward" class="view"></section>
+  <section id="view-replay" class="view"></section>
+  <section id="view-overview" class="view"></section>
+  <section id="view-runs" class="view"></section>
+  <section id="view-periods" class="view"></section>
+  <section id="view-conditions" class="view"></section>
+  <section id="view-compare" class="view"></section>
+  <section id="view-costs" class="view"></section>
+  <section id="view-alerts" class="view"></section>
+  <section id="view-channels" class="view"></section>
+  <section id="view-brief" class="view"></section>
+  <section id="view-journal" class="view"></section>
+  <section id="view-method" class="view"></section>
+</main>
+<footer>Research only. Not financial advice. This app cannot place orders. Charts by TradingView Lightweight Charts (Apache-2.0).</footer>
+<script src="/vendor/lightweight-charts.js"></script>
+<script src="/vendor/lightweight-charts-drawing.js"></script>
+<script src="/replay.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+ledger check: ok: chain valid, anchor matches (335 lines at anchor, 0 appended since)
+development view: 4064494 rows, data_hash b7ff47be45f3a414de16b06ad8ec63dfef0561343bc1143f5f29ece8ac6d5347
+==============================================================================
+PHASE 5 SEARCH: 126 configurations. EXPECT ABOUT 10 HOURS: 27 Dan Strat 2.0 runs at about 19 minutes each (about 8.5 hours) plus 99 generic runs at about
+30 seconds each, plus a few minutes to measure the open shares. Run it overnight under `caffeinate -i` so the Mac does not sleep.
+Monitor from another terminal (read-only):
+  results so far (of 126):   grep -c '"type": "run"' data/phase5/results.jsonl
+  crashes / orphans:         grep -c -E 'crash|orphan' data/phase5/results.jsonl ; look for CRASH / ORPHAN lines in this output
+  ledger write-lock holder:  lsof data/exploratory/ledger.flock   (this process holds it for the whole run)
+  memory of this process:    ps -o rss=,etime= -p 72250   (RSS in KB)
+Cost profile: vantage_btc_v1 (UNVERIFIED, derived from a personal trade log). Ctrl-C ONCE: the current run finishes and is recorded, then the search stops; rerun to resume.
+Ctrl-C TWICE aborts now: the run in progress is abandoned (a run is ledgered only AFTER its simulation, so normally nothing of it is counted and resume repeats it).
+A changed source file refuses resume.
+==============================================================================
+measured open fractions over 3544071 minutes from 2019-01-01: {"S_asia": 0.333, "S_london": 0.1667, "S_overlap": 0.2084, "S_evening": 0.2085, "M_pre": 0.0125, "M_post": 0.0125, "M_later": 0.0448, "D_mon": 0.1429, "D_midweek": 0.4284, "D_fri": 0.1429, "D_weekend": 0.2858, "V_low": 0.3525, "V_high": 0.3254, "L_fall4h": 0.0194, "L_rise4h": 0.0212, "L_fall24h": 0.0443}
+Dan Strat entry-eligible minutes: 843696; open fractions among them: {"S_london": 0.5, "S_overlap": 0.5, "M_pre": 0.0469, "M_post": 0.0251, "M_later": 0.0118, "D_mon": 0.2251, "D_midweek": 0.6748, "D_fri": 0.1001, "V_low": 0.2822, "V_high": 0.367, "L_fall4h": 0.0183, "L_rise4h": 0.0257, "L_fall24h": 0.0498}
+p5dip1sr@none vantage_btc_v1 trades=3326 net=-0.9806 92.7s
+p5dip1sr@S_asia vantage_btc_v1 trades=1181 net=-0.8681 62.7s
+p5dip1sr@S_london vantage_btc_v1 trades=674 net=-0.7165 39.6s
+p5dip1sr@S_overlap vantage_btc_v1 trades=1390 net=-0.7925 27.6s
+p5dip1sr@S_evening vantage_btc_v1 trades=1088 net=-0.8549 25.0s
+p5dip1sr@M_pre vantage_btc_v1 trades=39 net=0.1127 24.0s
+p5dip1sr@M_post vantage_btc_v1 trades=138 net=-0.2727 22.9s
+p5dip1sr@M_later vantage_btc_v1 trades=172 net=-0.0056 22.6s
+p5dip1sr@D_mon vantage_btc_v1 trades=620 net=-0.5354 23.3s
+p5dip1sr@D_midweek vantage_btc_v1 trades=1669 net=-0.9100 24.9s
+p5dip1sr@D_fri vantage_btc_v1 trades=595 net=-0.2843 22.7s
+p5dip1sr@D_weekend vantage_btc_v1 trades=692 net=-0.5550 23.0s
+p5dip1sr@V_low vantage_btc_v1 trades=762 net=-0.8133 24.2s
+p5dip1sr@V_high vantage_btc_v1 trades=1763 net=-0.7622 25.5s
+p5dip1sr@L_fall4h vantage_btc_v1 trades=928 net=-0.6954 25.0s
+p5dip1sr@L_rise4h vantage_btc_v1 trades=357 net=-0.2788 24.2s
+p5dip1sr@L_fall24h vantage_btc_v1 trades=905 net=-0.5551 25.4s
+p5dip1sr@rnd_S_asia vantage_btc_v1 trades=1700 net=-0.7775 24.9s
+p5dip1sr@rnd_S_london vantage_btc_v1 trades=996 net=-0.6175 23.9s
+p5dip1sr@rnd_S_overlap vantage_btc_v1 trades=1219 net=-0.8100 23.8s
+p5dip1sr@rnd_S_evening vantage_btc_v1 trades=1214 net=-0.8361 24.0s
+p5dip1sr@rnd_M_pre vantage_btc_v1 trades=94 net=0.2030 22.3s
+p5dip1sr@rnd_M_post vantage_btc_v1 trades=92 net=-0.3089 22.6s
+p5dip1sr@rnd_M_later vantage_btc_v1 trades=306 net=-0.6618 22.2s
+p5dip1sr@rnd_D_mon vantage_btc_v1 trades=867 net=-0.8473 23.6s
+p5dip1sr@rnd_D_midweek vantage_btc_v1 trades=2027 net=-0.9417 25.4s
+p5dip1sr@rnd_D_fri vantage_btc_v1 trades=900 net=-0.7993 23.3s
+p5dip1sr@rnd_D_weekend vantage_btc_v1 trades=1513 net=-0.8719 24.6s
+p5dip1sr@rnd_V_low vantage_btc_v1 trades=1776 net=-0.9092 25.0s
+p5dip1sr@rnd_V_high vantage_btc_v1 trades=1710 net=-0.7830 24.8s
+p5dip1sr@rnd_L_fall4h vantage_btc_v1 trades=153 net=-0.0533 22.1s
+p5dip1sr@rnd_L_rise4h vantage_btc_v1 trades=169 net=-0.1912 21.9s
+p5dip1sr@rnd_L_fall24h vantage_btc_v1 trades=298 net=-0.1996 22.2s
+p5dip2f2@none vantage_btc_v1 trades=1328 net=-0.6518 19.4s
+p5dip2f2@S_asia vantage_btc_v1 trades=351 net=-0.5349 18.3s
+p5dip2f2@S_london vantage_btc_v1 trades=209 net=-0.4564 18.3s
+p5dip2f2@S_overlap vantage_btc_v1 trades=396 net=-0.2571 18.8s
+p5dip2f2@S_evening vantage_btc_v1 trades=345 net=0.8597 18.2s
+p5dip2f2@M_pre vantage_btc_v1 trades=11 net=-0.0261 18.8s
+p5dip2f2@M_post vantage_btc_v1 trades=32 net=-0.0699 18.7s
+p5dip2f2@M_later vantage_btc_v1 trades=45 net=0.0159 18.7s
+p5dip2f2@D_mon vantage_btc_v1 trades=216 net=-0.1892 18.2s
+p5dip2f2@D_midweek vantage_btc_v1 trades=686 net=-0.5509 18.7s
+p5dip2f2@D_fri vantage_btc_v1 trades=209 net=-0.4008 18.2s
+p5dip2f2@D_weekend vantage_btc_v1 trades=231 net=0.4032 18.3s
+p5dip2f2@V_low vantage_btc_v1 trades=159 net=-0.3179 19.4s
+p5dip2f2@V_high vantage_btc_v1 trades=870 net=-0.1424 19.8s
+p5dip2f2@L_fall4h vantage_btc_v1 trades=632 net=0.6532 20.5s
+p5dip2f2@L_rise4h vantage_btc_v1 trades=163 net=-0.2855 20.0s
+p5dip2f2@L_fall24h vantage_btc_v1 trades=617 net=-0.2067 20.5s
+p5dip2f2@rnd_S_asia vantage_btc_v1 trades=504 net=-0.5981 18.6s
+p5dip2f2@rnd_S_london vantage_btc_v1 trades=250 net=-0.5288 18.3s
+p5dip2f2@rnd_S_overlap vantage_btc_v1 trades=371 net=-0.5186 18.3s
+p5dip2f2@rnd_S_evening vantage_btc_v1 trades=360 net=-0.4456 18.6s
+p5dip2f2@rnd_M_pre vantage_btc_v1 trades=20 net=-0.1195 18.1s
+p5dip2f2@rnd_M_post vantage_btc_v1 trades=22 net=-0.0502 18.3s
+p5dip2f2@rnd_M_later vantage_btc_v1 trades=76 net=0.1737 18.1s
+p5dip2f2@rnd_D_mon vantage_btc_v1 trades=248 net=-0.2233 18.5s
+p5dip2f2@rnd_D_midweek vantage_btc_v1 trades=697 net=-0.2909 18.9s
+p5dip2f2@rnd_D_fri vantage_btc_v1 trades=247 net=-0.2636 18.3s
+p5dip2f2@rnd_D_weekend vantage_btc_v1 trades=456 net=-0.3825 18.6s
+p5dip2f2@rnd_V_low vantage_btc_v1 trades=544 net=-0.6367 18.7s
+p5dip2f2@rnd_V_high vantage_btc_v1 trades=502 net=-0.4461 18.7s
+p5dip2f2@rnd_L_fall4h vantage_btc_v1 trades=30 net=-0.0966 18.3s
+p5dip2f2@rnd_L_rise4h vantage_btc_v1 trades=41 net=0.0427 18.0s
+p5dip2f2@rnd_L_fall24h vantage_btc_v1 trades=83 net=0.0309 18.1s
+p5bounce@none vantage_btc_v1 trades=2926 net=3.9730 16.0s
+p5bounce@S_asia vantage_btc_v1 trades=971 net=-0.5588 14.1s
+p5bounce@S_london vantage_btc_v1 trades=532 net=0.6641 13.4s
+p5bounce@S_overlap vantage_btc_v1 trades=849 net=0.3200 13.6s
+p5bounce@S_evening vantage_btc_v1 trades=775 net=1.3006 13.6s
+p5bounce@M_pre vantage_btc_v1 trades=30 net=0.3459 13.5s
+p5bounce@M_post vantage_btc_v1 trades=81 net=-0.0607 13.9s
+p5bounce@M_later vantage_btc_v1 trades=153 net=-0.0773 13.9s
+p5bounce@D_mon vantage_btc_v1 trades=523 net=0.3081 13.6s
+p5bounce@D_midweek vantage_btc_v1 trades=1402 net=0.7785 14.6s
+p5bounce@D_fri vantage_btc_v1 trades=474 net=0.2402 13.6s
+p5bounce@D_weekend vantage_btc_v1 trades=588 net=0.4812 13.9s
+p5bounce@V_low vantage_btc_v1 trades=738 net=-0.4107 14.8s
+p5bounce@V_high vantage_btc_v1 trades=1500 net=8.5381 15.8s
+p5bounce@L_fall4h vantage_btc_v1 trades=622 net=1.4494 15.8s
+p5bounce@L_rise4h vantage_btc_v1 trades=38 net=0.0270 15.2s
+p5bounce@L_fall24h vantage_btc_v1 trades=612 net=1.0361 16.0s
+p5bounce@rnd_S_asia vantage_btc_v1 trades=1485 net=2.0914 14.9s
+p5bounce@rnd_S_london vantage_btc_v1 trades=802 net=1.1468 14.1s
+p5bounce@rnd_S_overlap vantage_btc_v1 trades=1001 net=-0.4510 14.1s
+p5bounce@rnd_S_evening vantage_btc_v1 trades=990 net=0.0216 14.4s
+p5bounce@rnd_M_pre vantage_btc_v1 trades=69 net=0.0621 13.3s
+p5bounce@rnd_M_post vantage_btc_v1 trades=77 net=0.0938 13.4s
+p5bounce@rnd_M_later vantage_btc_v1 trades=242 net=0.2616 13.5s
+p5bounce@rnd_D_mon vantage_btc_v1 trades=700 net=0.4411 14.0s
+p5bounce@rnd_D_midweek vantage_btc_v1 trades=1768 net=2.4161 16.4s
+p5bounce@rnd_D_fri vantage_btc_v1 trades=758 net=0.4585 14.3s
+p5bounce@rnd_D_weekend vantage_btc_v1 trades=1288 net=1.4293 14.8s
+p5bounce@rnd_V_low vantage_btc_v1 trades=1521 net=0.6489 15.0s
+p5bounce@rnd_V_high vantage_btc_v1 trades=1456 net=0.9047 14.9s
+p5bounce@rnd_L_fall4h vantage_btc_v1 trades=121 net=0.2011 13.5s
+p5bounce@rnd_L_rise4h vantage_btc_v1 trades=121 net=0.4941 13.4s
+p5bounce@rnd_L_fall24h vantage_btc_v1 trades=255 net=0.4145 13.6s
+p5dan2@none vantage_btc_v1 trades=803 net=-0.4933 1027.8s
+p5dan2@S_london vantage_btc_v1 trades=273 net=-0.3563 35.3s
+p5dan2@S_overlap vantage_btc_v1 trades=573 net=-0.2419 35.3s
+p5dan2@M_pre vantage_btc_v1 trades=21 net=-0.0091 35.6s
+p5dan2@M_post vantage_btc_v1 trades=35 net=-0.0722 35.4s
+p5dan2@M_later vantage_btc_v1 trades=16 net=-0.0297 35.4s
+p5dan2@D_mon vantage_btc_v1 trades=187 net=-0.0244 35.2s
+p5dan2@D_midweek vantage_btc_v1 trades=550 net=-0.3790 38.4s
+p5dan2@D_fri vantage_btc_v1 trades=66 net=-0.1635 35.7s
+p5dan2@V_low vantage_btc_v1 trades=183 net=-0.1931 38.5s
+p5dan2@V_high vantage_btc_v1 trades=370 net=-0.2926 37.1s
+p5dan2@L_fall4h vantage_btc_v1 trades=145 net=-0.1005 36.9s
+p5dan2@L_rise4h vantage_btc_v1 trades=66 net=-0.1018 37.1s
+p5dan2@L_fall24h vantage_btc_v1 trades=139 net=-0.1125 37.1s
+p5dan2@rnd_S_london vantage_btc_v1 trades=459 net=-0.2677 35.8s
+p5dan2@rnd_S_overlap vantage_btc_v1 trades=476 net=-0.4435 36.0s
+p5dan2@rnd_M_pre vantage_btc_v1 trades=43 net=-0.0636 35.1s
+p5dan2@rnd_M_post vantage_btc_v1 trades=31 net=-0.0632 35.0s
+p5dan2@rnd_M_later vantage_btc_v1 trades=9 net=0.0232 34.7s
+p5dan2@rnd_D_mon vantage_btc_v1 trades=243 net=-0.2684 35.2s
+p5dan2@rnd_D_midweek vantage_btc_v1 trades=579 net=-0.3941 36.0s
+p5dan2@rnd_D_fri vantage_btc_v1 trades=94 net=-0.0515 35.0s
+p5dan2@rnd_V_low vantage_btc_v1 trades=258 net=-0.2625 35.4s
+p5dan2@rnd_V_high vantage_btc_v1 trades=344 net=-0.3248 35.6s
+p5dan2@rnd_L_fall4h vantage_btc_v1 trades=36 net=0.0067 35.0s
+p5dan2@rnd_L_rise4h vantage_btc_v1 trades=21 net=-0.0375 34.8s
+p5dan2@rnd_L_fall24h vantage_btc_v1 trades=61 net=-0.0950 35.1s

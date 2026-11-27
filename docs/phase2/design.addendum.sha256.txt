@@ -1,0 +1,5 @@
+sha256  e545f818c45b4f971915b6f8acc5051c10f6ff7a42446a8cdee25c3112926fe0
+file    docs/phase2/design.addendum.md
+recorded_utc  2026-10-14T19:31:04Z
+recorded_before_engine_code  no (post-hoc disclosure, written after the build and after design.md was frozen)
+note  self-recorded by the producer; design.md itself is unchanged (see design.sha256.txt)

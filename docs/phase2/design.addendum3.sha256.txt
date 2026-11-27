@@ -1,0 +1,5 @@
+sha256  62c44d7b61ea627c608a92013171c9da9a0357610bc6940ddec3db59831db168
+file    docs/phase2/design.addendum3.md
+recorded_utc  2026-10-16T10:02:33Z
+recorded_before_engine_code  no (post-hoc disclosure of reviewed fixes, Job N)
+note  self-recorded by the producer; design.md, design.addendum.md and design.addendum2.md are unchanged

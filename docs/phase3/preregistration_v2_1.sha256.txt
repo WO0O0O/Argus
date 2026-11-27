@@ -1,0 +1,3 @@
+preregistration_v2_1.md sha256: b4e8ed4085bb8f7ce5e10842478630294db41c269d5ecd0f292a2083c95e5e77
+recorded_utc: 2026-10-16T15:55:40Z
+note: recorded before any v2.1 code change; amends preregistration_v2.md (frozen, sha256 a7021843cdecdbc8ea44043fad588e0398e19ff3c71223fe32f6255ececa87cf); v1 38f2c3b2...445a also frozen; no Phase 3 run has happened.

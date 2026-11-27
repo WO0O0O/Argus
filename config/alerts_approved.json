@@ -1,0 +1,4 @@
+{
+  "approved": [],
+  "note": "Strategy keys the owner has approved for LIVE Telegram alerts. Empty: nothing is approved. A key is the 16-hex strategy_key printed by scripts/alerts.py."
+}

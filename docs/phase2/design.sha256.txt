@@ -1,0 +1,4 @@
+sha256  435c23389ce362cbbf7c70a5d5f2e92f13f338ae117e06e0946705b83c80be45
+file    docs/phase2/design.md
+recorded_utc  2026-10-14T08:15:40Z
+recorded_before_engine_code  yes

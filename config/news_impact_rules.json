@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "pinned": "2026-11-26 (D53), before any outcome was observed; a changed value means a new version and a new decision line",
+  "note": "Model judgement and keyword rules, UNTESTED. The rules are a transparent fallback for when the claude CLI is missing, logged out, failing or rate limited. Case-insensitive regex on the headline; the rule with the largest |score| wins (first on a tie); score sign is the direction, |score| the magnitude (1 to 3).",
+  "rule_confidence": 0.4,
+  "rule_horizon": "4h",
+  "rules": [
+    {"pattern": "\\b(hack|hacked|exploit|exploited|breach|breached|stolen|drained|rug ?pull)\\b", "score": -2, "category": "hack/exploit"},
+    {"pattern": "\\b(etf|etfs)\\b.{0,40}\\b(inflows?|approv\\w*)\\b|\\b(inflows?|approv\\w*)\\b.{0,40}\\b(etf|etfs)\\b", "score": 1, "category": "ETF/institutional flows"},
+    {"pattern": "\\b(etf|etfs)\\b.{0,40}\\boutflows?\\b|\\boutflows?\\b.{0,40}\\b(etf|etfs)\\b", "score": -1, "category": "ETF/institutional flows"},
+    {"pattern": "\\brate cuts?\\b", "score": 1, "category": "macro-rates"},
+    {"pattern": "\\brate hikes?\\b", "score": -1, "category": "macro-rates"},
+    {"pattern": "\\b(tariffs?|war)\\b|(?<!de-)(?<!de)\\bescalat\\w*", "score": -1, "category": "geopolitics"},
+    {"pattern": "\\b(ceasefire|cease-fire)\\b|easing tensions|de-?escalat\\w*", "score": 1, "category": "geopolitics"},
+    {"pattern": "quantum.{0,40}(break|crack)|break.{0,40}cryptograph", "score": -2, "category": "tech/security"}
+  ],
+  "limits": {
+    "batch_max": 20,
+    "min_gap_seconds": 600,
+    "max_calls_per_day": 60,
+    "timeout_seconds": 90,
+    "model": "haiku",
+    "poll_seconds": 600,
+    "story_window_hours": 24
+  },
+  "pressure": {
+    "half_life_hours": 6,
+    "window_hours": 24,
+    "clip": 10,
+    "top_drivers": 3
+  },
+  "outcomes": {
+    "data_floor_utc": "2026-10-01T00:00:00Z",
+    "horizons_hours": [1, 4, 24]
+  },
+  "popup": {
+    "min_magnitude": 3,
+    "asia_utc": [0, 8],
+    "debounce_minutes": 120
+  }
+}

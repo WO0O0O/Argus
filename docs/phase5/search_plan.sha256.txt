@@ -1,0 +1,2 @@
+sha256: ebcd90783e9edd9ebbd885108d5f61352c635dec897f5cb8695a3ee33d9c7aa9
+recorded_by: Grievous 2026-11-14 (addendum A applied after Droideka Tier 2 review, before any Phase 5 run); supersedes bf4326ca81269f3d88c3d349f13eedd19454f6ea3a17612a683376d564501ea9
