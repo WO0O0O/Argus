@@ -4,6 +4,8 @@ Argus, the hundred-eyed watchman. A local BTC trading cockpit that watches chart
 
 ![Chart](docs/img/chart.png)
 
+**How to use it day to day: [docs/GUIDE.md](docs/GUIDE.md).**
+
 ## What it does
 
 | Area | What you get |
