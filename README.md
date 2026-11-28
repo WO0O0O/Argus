@@ -25,32 +25,29 @@ Argus, the hundred-eyed watchman. A local BTC trading cockpit that watches chart
 
 ```mermaid
 flowchart LR
-  subgraph Public data, no keys
-    BN[Binance klines, OI, funding]
-    CB[Coinbase]
-    DR[Deribit options]
-    GN[Google News RSS]
+  subgraph PUB["Public data, no keys"]
+    BN["Binance klines, OI, funding"]
+    CB["Coinbase"]
+    DR["Deribit options"]
+    GN["Google News RSS"]
   end
-  BN --> SRC
-  CB --> SRC
-  DR --> SRC
-  GN --> SRC
-  subgraph SRC[src: pure Python, stdlib only]
-    RAD[radar: SR channels]
-    GEX[gex]
-    PRS[pressure]
-    RCH[reach]
-    NWS[news]
-    NI[news_impact: scorer]
+  PUB --> SRC
+  subgraph SRC["src: pure Python, stdlib only"]
+    RAD["radar: SR channels"]
+    GEX["gex"]
+    PRS["pressure"]
+    RCH["reach"]
+    NWS["news"]
+    NI["news_impact: scorer"]
   end
-  NI -.sandboxed claude -p, no tools.-> LLM[Local Claude CLI]
-  SRC --> APP[app/server.py: GET-only JSON API plus static UI]
-  APP --> UI[Browser, 127.0.0.1]
-  subgraph Research bench
-    BT[backtester] --> LED[(hash-chained trial ledger)]
-    HO[sealed holdout pin] --> BT
+  NI -. "sandboxed claude -p, no tools" .-> LLM["Local Claude CLI"]
+  SRC --> APP["app/server.py: GET-only JSON API plus static UI"]
+  APP --> UI["Browser, 127.0.0.1"]
+  subgraph BENCH["Research bench"]
+    HO["sealed holdout pin"] --> BT["backtester"]
+    BT --> LED[("hash-chained trial ledger")]
   end
-  RAD --> REP[replay]
+  RAD --> REP["replay"]
   BT --> REP
 ```
 
@@ -80,7 +77,7 @@ Outcome: 459 counted trials across three searches (207, 126, 126), and no candid
 Requires Python 3.9+ (standard library only). Tested on macOS; the launcher uses `curl`, `lsof` and `open`.
 
 ```
-git clone git@github.com:WO0O0O/Argus.git
+git clone https://github.com/WO0O0O/Argus.git
 cd Argus
 python3 -B -I app/server.py --port 8765
 # open http://127.0.0.1:8765/
@@ -105,7 +102,7 @@ About 1,350 tests, no network. A few tests that need the downloaded data in `dat
 
 ## What is not in this repository
 
-Personal trade history, the owner's private playbook, a third-party video transcript and the journal data were left out. The cost profile (`config/cost_profiles.json`) cites the private trade log as its source, so its figures are marked UNVERIFIED and cannot be re-derived here. Documents that are sha256-pinned are kept byte-for-byte and may contain original agent role names; see `docs/README.md`.
+Personal trade history, the owner's private playbook, a third-party video transcript and the journal data were left out. The cost profile (`config/cost_profiles.json`) was measured from a real retail CFD account whose data is not included, so its figures are marked UNVERIFIED and cannot be re-derived here. Documents that are sha256-pinned are kept byte-for-byte and may contain original agent role names; see `docs/README.md`.
 
 ## Disclaimer
 
