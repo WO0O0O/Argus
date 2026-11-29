@@ -81,7 +81,9 @@ A live BTC chart (Lightweight Charts) with drawing tools.
   - **open-interest change** (are new positions being opened);
   - **funding** (are longs paying shorts).
 - **GEX (toggle).** Up to three dashed lines from the Deribit options book: the gamma flip, the call wall and the put wall. Price tends to be pinned between the walls when dealers are long gamma. The "Copy for Pine" box pastes the same levels into TradingView.
-- **News markers.** ▲ and ▼ at the time of a story the scorer rated magnitude 2 or more. Hover to read the headline.
+- **News markers.** ▲ and ▼ at the time of a story. The Markers selector defaults to "Big only". Hover to read the headline and why it was flagged.
+- **Big news.** Only big, breaking news is meant to reach the chart. A story is big if the scorer rated its magnitude 3, or if it is the scheduled CPI or FOMC release itself. Stories about one event are grouped, so ten outlets reporting the same thing count once. The News tab shows a "Big news, last 24 h" strip with the reason and the next scheduled release. Small grey squares on the chart mark past CPI and FOMC release times. The history behind this ([NEWS_ENGINE.md](NEWS_ENGINE.md)): after those releases BTC moves further than in a normal hour, but the direction is not predictable. The size of the move is the signal, not the sign.
+- **Regime band (toggle).** A thin coloured strip under the price showing the market mode for each hour (see Quant lab).
 - **Macro sidebar.** The news-pressure number and the three stories driving it.
 
 ### News
@@ -112,6 +114,22 @@ Everything for testing and research, kept out of the way:
 - **Costs.** The spread and swap model.
 - **Method.** How testing works ([HOW_WE_TEST.md](HOW_WE_TEST.md)).
 - **Replay.** Practice (see below).
+- **Quant.** Descriptive context and calculators, described in the next section.
+
+### Quant lab
+
+The Quant tab. Everything here is labelled "In-sample, not proven": it describes the past and stress-tests numbers, it does not predict and it is not a trading signal. Nothing here is written to the trial ledger, and nothing here can place an order. Full detail: [QUANT.md](QUANT.md).
+
+- **Monte Carlo.** Give it a list of trade results (a built-in demo rule, or numbers you paste in) and it re-orders them thousands of times to show how bad a run of bad luck could get: a fan of possible account paths, the deepest fall from a peak, the chance of losing a set share of the account, and the longest losing streak to expect. A small edge shows up as a big overlap with zero.
+- **Market regimes.** Each hour is labelled trend up, trend down, range or high volatility, by fixed rules. The Chart tab can show this as a coloured band under the price (tick "Regime" in the top bar). A table shows how often one regime follows another, how long each lasts, and what price did next.
+- **Forecast.** The chance of each regime 1, 4, 12 and 24 hours ahead, checked against a "no skill" guess. It beats the no-skill guess, mostly because regimes tend to persist.
+- **Session clock.** For each hour of the UTC day, how big the typical swing is, so you can see when the market is quiet or lively.
+- **Size helper.** Lots for your balance, risk percent and stop distance (an ATR multiple or a number of points), plus how today's volatility ranks against the last 30 days. A compact version sits in the Chart side panel. The money figures start as examples, and a warning shows above the example ceiling set in `config/quant_q2.json`. It only displays: it places no order and blocks nothing.
+- **Volume profile.** Where trading happened at each price, the busiest price, and a confluence tag on each SR channel when volume agrees with it.
+- **Strategy by regime grid.** Four simple strategies against the four regimes, after costs. Cells whose interval spans zero are drawn faint and hatched. Read it as "no cell is clearly profitable", not as a recipe.
+- **Momentum test.** Does the first hour of a session predict the last? The stored result says no.
+
+The honest headline: no simple rule made money after costs on the allowed year, and the two slightly positive grid cells cannot be told apart from chance.
 
 ### Replay
 

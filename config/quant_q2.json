@@ -1,0 +1,93 @@
+{
+  "version": 2,
+  "pinned": "2026-11-28",
+  "v2_note": "Version 2 (D58b, 2026-11-28, after the first live look): news_cluster matching changed (seed-only, differing key numbers never merge, jaccard 0.6) and the London fix mark made DST aware. Every other threshold is unchanged from version 1.",
+  "note": "Every threshold of milestone Q2 (D58), written BEFORE any Q2 result was computed. Descriptive context and calculators, not tested signals; nothing here is written to the trial ledger. A change needs a new version here and a new decision line; do not tune by looking at outcomes.",
+
+  "clock": {
+    "default_window_days": 365,
+    "slot_minutes_allowed": [60, 15],
+    "default_slot_minutes": 60,
+    "z_multiple": 2.0,
+    "z_note": "A move counts as large when the absolute log return of the slot bar is at least z_multiple times the standard deviation of ALL slot-bar log returns of the same slot size in the same window (population sd, mean not subtracted).",
+    "tr_note": "True range % of a slot bar = (max(high, previous close) - min(low, previous close)) / previous close x 100, previous close = close of the bar before it. Only bars whose predecessor exists (no gap) count.",
+    "share_note": "Share of the day's range = the slot bar's true range % divided by the sum of true range % over all slots of that UTC day, averaged over complete days only (all 24 hourly or all 96 quarter-hour bars present). So the 24 hourly shares of one day sum to 100%.",
+    "weekend_weekdays_utc": [5, 6],
+    "min_days_per_cell": 20,
+    "asia_utc": [0, 8],
+    "us_open_utc": {"summer": "13:30", "winter": "14:30", "rule": "US daylight saving: second Sunday of March 07:00 UTC to first Sunday of November 06:00 UTC (summer = 13:30 UTC open)"},
+    "london_fix_utc": {"summer": "15:00", "winter": "16:00", "rule": "UK daylight saving (British Summer Time): last Sunday of March 01:00 UTC to last Sunday of October 01:00 UTC (summer = 15:00 UTC fix)"},
+    "london_fix_note": "The WM/Reuters 4 pm benchmark is set at 16:00 LONDON local time: 16:00 UTC in winter (GMT) and 15:00 UTC in British Summer Time. Version 1 of this file had it backwards (said 15:00 in winter) and marked 16:00 UTC all year; corrected in version 2 (D58b). Visual guide only.",
+    "funding_utc": [0, 8, 16]
+  },
+
+  "sizing": {
+    "atr_len": 14,
+    "atr_tfs_allowed": ["1h", "15m"],
+    "default_tf": "1h",
+    "percentile_days": 30,
+    "min_percentile_days": 5,
+    "percentile_rule": "Rank of the latest closed bar's ATR(14) (Wilder) among every ATR(14) value of that timeframe over the last percentile_days (or what the live feed holds, at least min_percentile_days), as the share of values at or below it. Normal day = the median of those values. Size vs normal = normal ATR / current ATR (the lots an ATR-multiple stop would give, relative to a normal day).",
+    "max_atr_mult": 20,
+    "max_points": 1000000,
+    "lot_step": 0.01,
+    "rounding": "Lots are rounded DOWN to the lot step so the risk never exceeds the plan; below the minimum lot the answer says so.",
+    "gbp_per_usd": 0.745,
+    "gbp_per_usd_range": [0.733, 0.757],
+    "gbp_per_usd_note": "UNVERIFIED. config/cost_profiles.json (figure 'Contract size') only records that the owner's own MT5 export implied a GBP-per-USD rate between 0.733 and 0.757; the middle, 0.745, is used. Check the live rate in MT5 before sizing a real trade. Contract size and the minimum lot come from the cost profile vantage_btc_v1 (also UNVERIFIED).",
+    "cost_profile": "vantage_btc_v1",
+    "display_campaign_cap_gbp": 100,
+    "cap_note": "A display-only warning if the planned risk is above the 100 pound example ceiling (an example value; set your own in this file). This calculator does not read, call or change src/risk and places no order."
+  },
+
+  "profile": {
+    "bins": 100,
+    "lookbacks_days": [1, 5, 20],
+    "live_tf_by_lookback_days": {"1": "5m", "5": "15m", "20": "1h"},
+    "live_tf_note": "The live candle feed holds at most 1000 bars per request, so the longer lookbacks use coarser bars: 1 day = 288 five-minute bars, 5 days = 480 fifteen-minute bars, 20 days = 480 hourly bars. Coarser bars spread each bar's volume more evenly over its range, so the 20-day profile is smoother than the 1-day one.",
+    "spread_rule": "Each bar's volume is spread evenly over its low-to-high range; a bin gets volume in proportion to the share of the range it covers (a zero-range bar puts all its volume in its own bin).",
+    "bin_rule": "bins equal-width bins from the lowest low to the highest high of the lookback.",
+    "value_area": 0.70,
+    "value_area_rule": "Start at the POC bin and repeatedly add the larger of the next bin above and the next bin below (ties go up) until the added volume is at least value_area of the total. VAH and VAL are the top of the highest and the bottom of the lowest bin added.",
+    "smooth_bins": 3,
+    "peak_halfwidth_bins": 2,
+    "hvn_ratio": 1.3,
+    "lvn_ratio": 0.5,
+    "node_rule": "Smooth the bin volumes with a centred moving average of smooth_bins. A high-volume node (HVN) is a smoothed bin that is the strict maximum within peak_halfwidth_bins either side and at least hvn_ratio times the mean smoothed bin volume; the POC bin is not counted as an HVN. A low-volume node (LVN) is the strict minimum within the same halfwidth and at most lvn_ratio times the mean."
+  },
+
+  "confluence": {
+    "w_poc": 2,
+    "w_hvn": 1,
+    "high_min": 2,
+    "none_max": 0,
+    "score_rule": "Score of an SR channel = w_poc if its price band [bottom, top] contains the POC price, plus w_hvn if it contains at least one HVN price. So 0 = neither, 1 = an HVN only, 2 = the POC, 3 = the POC and an HVN. HIGH confluence = score >= high_min, NONE = score <= none_max. The weights were written down before any bounce comparison was run.",
+    "study": {
+      "window": "every UTC day of the allowed year 2024-10-01 to 2025-09-30",
+      "profile_lookback_days": 5,
+      "profile_bar": "1m",
+      "profile_rule": "For each UTC day D the profile is built from the 1-minute bars of the 5 days BEFORE D (nothing from D) and the channels are those a trader could know at 00:00 UTC of D (src/radar, as in src/radar/study.py); both are held fixed through the day.",
+      "event": "The FIRST TOUCH of each channel in each UTC day, found with the same ChannelWatch state machine as the live radar (src/radar/touch.py, 2 hour debounce, TOUCH only, not INSIDE). Bounce direction: long when support is touched from above, short when resistance is touched from below.",
+      "outcome": "Signed forward move in basis points from the close of the touch bar to the close h minutes later, in the bounce direction, no costs. A hit = the signed move above zero.",
+      "horizons_min": [15, 60, 240],
+      "primary": {"horizon_min": 60, "hours": "all", "metric": "difference in hit rate, HIGH minus NONE"},
+      "secondary": "every other horizon, the 08:00-17:00 UTC subset, and the mean signed move: reported with n, never read as confirmation. 3 horizons x 2 hour sets x 2 metrics = 12 comparisons are shown.",
+      "bootstrap": {"resamples": 1000, "block": "epoch week: 7-day blocks counted from 1970-01-01 (a Thursday), so each block runs Thursday to Wednesday UTC (wording corrected in D58c; the numbers are unchanged)", "seed": 20261128},
+      "min_events_per_group": 30
+    }
+  },
+
+  "news_cluster": {
+    "jaccard_min": 0.6,
+    "window_hours": 24,
+    "min_word_len": 3,
+    "min_tokens": 3,
+    "number_rule": "Key numbers are figures with a currency sign, a percent sign or a unit of K, M, B, thousand, million, billion, normalised so $5.78B, $5.78 billion and 5.78bn are the same key. Two headlines also match when they share a key number AND at least number_min_shared_words other content words. Version 2: if BOTH headlines carry key numbers and the two sets share none, they never merge, whatever the words say.",
+    "number_min_shared_words": 2,
+    "stopwords": ["the", "and", "for", "are", "was", "were", "has", "have", "had", "with", "from", "that", "this", "than", "into", "over", "after", "amid", "its", "his", "her", "their", "but", "not", "you", "your", "how", "why", "what", "who", "will", "can", "could", "may", "might", "says", "said", "say", "new", "now", "more", "most", "out", "off", "all", "any", "per", "via", "just", "also", "year", "month", "week", "day", "today"],
+    "stem_rule": "Lower-case, keep letters and digits; a word of 4 or more letters ending in a single s (not ss) loses the s.",
+    "match_rule": "Version 2: stories are taken oldest first; a story joins an existing cluster only when it matches that cluster's SEED (its first, oldest story), never another member, so there is no chaining; otherwise it starts a cluster of its own (if several seeds match, the oldest seed wins). Match = time gap to the seed at most window_hours AND no key-number conflict (both carry key numbers and share none) AND (the Jaccard overlap of the content-word sets is at least jaccard_min, each set having at least min_tokens words, OR the number rule holds).",
+    "lead_rule": "The lead story of a cluster is the one with the highest magnitude, then the highest confidence, then the earliest time.",
+    "pressure_rule": "News pressure counts each cluster once: the member with the largest absolute contribution (direction x magnitude x confidence x time decay); ties go to the earliest story. Without clustering every outlet's copy added its own contribution."
+  }
+}

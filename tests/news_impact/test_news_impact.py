@@ -326,7 +326,8 @@ class CliCall(unittest.TestCase):
         self.assertFalse(kw["cwd"].startswith(ROOT))                                                 # neutral directory, outside this repository
         self.assertEqual(fr.cwd_listing, [])                                                         # and empty
         self.assertFalse(os.path.exists(kw["cwd"]))                                                  # removed afterwards
-        self.assertNotIn(os.path.expanduser("~"), os.path.realpath(kw["cwd"]) + "/") if not os.path.realpath(kw["cwd"]).startswith("/private/tmp") else None
+        if not os.path.realpath(kw["cwd"]).startswith("/private/tmp"):
+            self.assertNotIn(os.path.expanduser("~"), os.path.realpath(kw["cwd"]) + "/")
 
     def test_at_most_twenty_headlines_per_call(self):
         fr = FakeRun(envelope("[]"))
@@ -922,8 +923,12 @@ class Worker_script(unittest.TestCase):
     def test_trade_sh_plans_the_worker_and_the_flag_turns_it_off(self):
         env = {k: v for k, v in os.environ.items() if not k.startswith("TRADE_")}
         out = subprocess.run(["sh", os.path.join(ROOT, "scripts", "trade.sh"), "--print", "--no-brief"], capture_output=True, text=True, timeout=30, env=env).stdout
-        self.assertIn("news_impact_watch.py", out)
-        off = subprocess.run(["sh", os.path.join(ROOT, "scripts", "trade.sh"), "--print", "--no-brief", "--no-news-impact"], capture_output=True, text=True, timeout=30, env=env).stdout
+        plan = [ln.strip() for ln in out.splitlines() if ln.strip().startswith("newsimpact:")]
+        self.assertEqual(len(plan), 1, out)
+        # machine-state independent: the plan either starts the worker, or says one is already running; it must NOT say off
+        self.assertTrue("news_impact_watch.py" in plan[0] or plan[0].startswith("newsimpact: already running"), plan[0])
+        self.assertNotIn("off (--no-news-impact)", plan[0])
+        off =subprocess.run(["sh", os.path.join(ROOT, "scripts", "trade.sh"), "--print", "--no-brief", "--no-news-impact"], capture_output=True, text=True, timeout=30, env=env).stdout
         self.assertIn("newsimpact: off (--no-news-impact)", off)
 
     def test_nothing_but_trade_sh_starts_the_worker(self):

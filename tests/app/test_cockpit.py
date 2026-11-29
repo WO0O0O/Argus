@@ -237,10 +237,10 @@ class FrontEnd(unittest.TestCase):
         lab = self.html.split('<nav id="labnav"')[1].split("</nav>")[0]
         subs = re.findall(r'data-tab="(\w+)"', lab)
         old = ["overview", "runs", "periods", "conditions", "compare", "costs", "alerts", "channels", "brief", "journal", "method"]
-        self.assertEqual(sorted(subs), sorted(old + ["forward", "replay"]))              # the 11 old pages (3 of them folded under the hidden ARCHIVE group) plus the two new Lab sections
+        self.assertEqual(sorted(subs), sorted(old + ["forward", "replay", "quant"]))              # the 11 old pages (3 of them folded under the hidden ARCHIVE group) plus the two new Lab sections
         arch = lab.split('id="labarch"')[1]
         self.assertEqual(sorted(re.findall(r'data-tab="(\w+)"', arch)), ["alerts", "brief", "channels"])       # folded, never deleted
-        for g in ("JOURNAL", "FORWARD LOGS", "RESEARCH", "COSTS", "METHOD", "REPLAY", "ARCHIVE"):
+        for g in ("JOURNAL", "FORWARD LOGS", "RESEARCH", "QUANT", "COSTS", "METHOD", "REPLAY", "ARCHIVE"):
             self.assertIn(g, lab)
         for s in subs:
             self.assertIn('id="view-%s"' % s, self.html)
@@ -249,7 +249,7 @@ class FrontEnd(unittest.TestCase):
         self.assertNotIn(">Strategies<", lab)                      # no name clash with the new Strategies tab
 
     def test_scripts_are_local_and_the_page_has_no_external_url(self):
-        self.assertEqual(re.findall(r'<script src="([^"]+)"', self.html), ["/vendor/lightweight-charts.js", "/vendor/lightweight-charts-drawing.js", "/replay.js", "/app.js"])
+        self.assertEqual(re.findall(r'<script src="([^"]+)"', self.html), ["/vendor/lightweight-charts.js", "/vendor/lightweight-charts-drawing.js", "/replay.js", "/quant.js", "/app.js"])
         self.assertNotIn("http://", self.html)
         self.assertNotIn("https://", self.html)
         self.assertNotIn("cdn", (self.html + self.js).lower())
@@ -365,6 +365,21 @@ class FrontEnd(unittest.TestCase):
         got = json.loads(r.stdout)
         for k, want in cases.items():
             self.assertEqual(got[str(k)], want, k)
+
+    def test_news_markers_default_and_aggregation(self):
+        self.assertIn("ni: { data: null, on: true, min: 0 }", self.js)          # D56a: the default is "Big only" (min 0 = only stories flagged big)
+        self.assertIn("nm >= 1 && nm <= 3 ? nm : 0;", self.js)
+        self.assertIn('["big", "Big only (default)"], ["1", "≥ 1"], ["2", "≥ 2"], ["3", "≥ 3"]', self.js)  # the magnitude selector is still there
+        seg = self.js.split("function ctNiMarkers")[1].split("function ctNiDraw")[0]
+        for needle in ('k = t + ":" + s.direction', "niMarkSize(w)", "a.rows[0].id", "a.rows.slice(0, 3)", '" more"'):
+            self.assertIn(needle, seg)
+        self.assertEqual(seg.count("list.push("), 1)  # one push per aggregated bar/direction, not per story
+
+    def test_news_front_gutter_css(self):
+        css = open(os.path.join(STATIC, "app.css")).read()
+        self.assertIn("#view-news.active .nffront { padding:8px 28px 18px;", css)
+        self.assertIn("max-width:35%", css)
+        self.assertIn("@media (max-width:640px) { #view-news.active .nffront { padding:8px 16px", css)
 
     def test_node_syntax(self):
         import shutil

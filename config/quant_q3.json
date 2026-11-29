@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "pinned": "2026-11-28",
+  "note": "Every threshold and parameter of milestone Q3 (D59), written BEFORE any Q3 result was computed. Descriptive context and stress tests, not tested signals; nothing here is written to the trial ledger. A change needs a new version here and a new decision line; do not tune by looking at outcomes.",
+  "window": {
+    "rule": "The allowed year 2024-10-01 to 2025-09-30 (asof = the seal start, 365 days) by default, read only through the replay store. The 'asof' and 'days' parameters narrow it; any window touching the sealed holdout 2025-10-01 to 2026-09-30 is refused."
+  },
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 20261129,
+    "block": "calendar week, Monday to Sunday UTC; every week of the window is one block, weeks with no events included",
+    "interval": "percentile 95% (2.5th and 97.5th)",
+    "min_n": 30,
+    "min_n_rule": "A group with fewer than min_n observations is shown (n only) but greyed out and never interpreted."
+  },
+  "forecast": {
+    "horizons_h": [1, 4, 12, 24],
+    "path_hours": 24,
+    "matrix": "The live forecast uses the hourly transition matrix of the whole requested window (default: the allowed year), the same matrix as the regime panel (src/quant/regime.py, config/quant_regime.json version 1). The starting regime is the last closed hour of the live candle feed, or one the user picks.",
+    "convergence": {
+      "tv_max": 0.05,
+      "max_hours": 1000,
+      "rule": "'The starting regime no longer matters' = the first hour n at which, for EVERY starting regime, the total variation distance (half the sum of absolute differences) between the n-hour forecast and the stationary distribution is at most tv_max."
+    },
+    "calibration": {
+      "horizon_h": 4,
+      "fit": "expanding",
+      "refit": "once per UTC day at the 00:00 bar, from the transitions completed at or before that bar; the forecast of any later hour of that day uses that fit",
+      "min_fit_days": 60,
+      "predict": "For every hour t with a regime (and a regime exactly 4 hours later): P(regime at t+4h) = the row of the fitted matrix, raised to the 4th power, for the regime at t. Nothing from after t is in the fit.",
+      "baseline": "no-skill: the stationary distribution of the SAME fit, the same for every hour",
+      "brier": "multi-class Brier score: sum over the 4 regimes of (forecast probability minus 1 if it happened, else 0) squared; lower is better; 0 perfect, 2 worst",
+      "primary": "mean Brier of the Markov forecast MINUS mean Brier of the stationary baseline, per prediction hour, with a week-block bootstrap 95% interval (negative = the matrix beats the baseline)",
+      "secondary": "persistence Brier (forecast 100% that the regime stays), the share of hours the most likely regime was right against the baseline's most likely regime, the reliability diagram",
+      "reliability": {"bins": 10, "bin_rule": "equal width 0.1 on the predicted probability, every (hour, regime) pair is one point, the top bin includes 1.0"}
+    }
+  },
+  "momentum": {
+    "reference": "Shen, Urquhart and Wang 2022 (intraday time-series momentum in Bitcoin); the equity version is Gao et al. 2018 (first half hour predicts the last half hour).",
+    "bar_minutes": 15,
+    "return": "natural log of close of the last bar of the window over open of the first bar of the window",
+    "main": {
+      "first_window_utc": "08:00 to 09:00",
+      "last_window_utc": "19:00 to 20:00",
+      "days": "every UTC day with all 8 bars (Asia 00:00 to 08:00 is not used)"
+    },
+    "us_variant": {
+      "label": "secondary",
+      "first_window": "60 minutes from the US cash open: 13:30 UTC in US summer time, 14:30 UTC in winter (src/quant/clock.py us_open_utc, rule in config/quant_q2.json)",
+      "last_window_utc": "19:00 to 20:00 (fixed all year; US cash close is 20:00 UTC in summer and 21:00 UTC in winter, so in winter this is not the last hour of the US session)",
+      "days": "Monday to Friday UTC; US holidays are NOT removed"
+    },
+    "regression": "ordinary least squares of the last-window log return (y) on the first-window log return (x), with an intercept; slope, classical t statistic (n - 2 degrees of freedom), R squared, n",
+    "hit_rate": "share of days where x and y have the same sign (days with either exactly zero are dropped), against 50%",
+    "primary": "the OLS slope of the MAIN variant, with a week-block bootstrap 95% interval (evidence only if the interval excludes zero). t statistic, R squared, hit rate, the timing rule and the US variant are SECONDARY.",
+    "timing_rule": {
+      "rule": "If the first-window return is above zero go long, below zero go short, exactly zero no trade. Enter at the OPEN of the first bar of the last window, exit at the CLOSE of its last bar (20:00 UTC). No stop. Decided at 09:00, long before the entry, so nothing from the last window is used.",
+      "r_unit": "1R = 1.5 x ATR(14) of the 15-minute bars known at the entry (Wilder, the same ATR as the demo rule). The rule has no stop, so R is only a scale to compare with the other strategies, not a risk limit.",
+      "cost_bps_per_side": 3.0
+    }
+  },
+  "grid": {
+    "cost_bps_per_side": 3.0,
+    "cost_note": "UNVERIFIED. 3 basis points on EACH side (6 round trip), as asked for Q3. The earlier cost profile vantage_btcusd_v2 is 3.0 basis points ROUND TRIP (used by the Q1 demo panels); Q3 deliberately uses double that. Swap is ignored: the three session strategies are closed by 20:00 UTC; the demo fade can run overnight (time stop 8 h) and its swap (long: about 5.5 bps a night, UNVERIFIED) is NOT charged, so its row is flattered.",
+    "r_rule": "R = profit after costs, divided by the initial stop distance (the momentum rule: 1.5 ATR as above). Cost = entry price x 2 x cost_bps_per_side / 10000.",
+    "regime_at_entry": "the regime of the last hourly bar that had CLOSED at the entry bar's open (hour start = floor(entry time to the hour) minus 1 hour); trades whose bar has no regime yet are in 'All' only",
+    "min_n": 30,
+    "colour": {"scale": "diverging, centred on 0 average R, saturating at +/- 0.5 R", "clip_r": 0.5},
+    "common": {
+      "bars": "15-minute bars, ascending",
+      "signal_fill": "A signal is read at the CLOSE of a bar and filled at the OPEN of the next bar. On the entry bar only the stop can fill (stop first, gap first); the target from the next bar on (same as the demo rule, the replay fill logic).",
+      "session_utc": [8, 20],
+      "last_entry_bar_start_utc": "19:00",
+      "one_position": "one position at a time; the next signal is read at the close of the exit bar at the earliest",
+      "session_exit": "any open position of the three session strategies is closed at the close of the 19:45 bar (20:00 UTC)"
+    },
+    "demo_fade": {
+      "rule": "the existing demo rule exactly as pinned in D57a (z of the 15m close against the 48-bar mean and sd, entry at 2.0 sigma, stop 1.5 ATR(14), target the mean at the signal, time stop 32 bars), run on ALL hours (not only the session), at Q3 costs",
+      "uses": "app/quant.py DEMO and demo_trades"
+    },
+    "momentum": {
+      "rule": "the timing rule of the momentum study (main variant)"
+    },
+    "vwap_reversion": {
+      "vwap": "session VWAP anchored at 08:00 UTC, typical price (high + low + close) / 3 of each 15m bar weighted by volume, including the bar just closed",
+      "deviation": "d = close minus session VWAP at that bar",
+      "sigma": "root mean square of d over the session bars so far including the current bar (population, no mean subtracted); needs at least 8 bars (so the first signal is at the close of the 09:45 bar)",
+      "entry_sigma": 2.0,
+      "entry": "close at least 2.0 sigma ABOVE the VWAP means short, at least 2.0 sigma BELOW means long",
+      "target": "the session VWAP value at the signal bar (a fixed price); the trade is skipped if the entry open is already beyond it",
+      "stop_atr": 1.5,
+      "atr_len": 14,
+      "time_stop_bars": 16,
+      "time_stop_note": "16 bars of 15 minutes = 4 hours counting the entry bar, or the session end, whichever comes first"
+    },
+    "breakout": {
+      "range": "high and low of the four 15m bars 08:00 to 09:00 UTC",
+      "entry": "the first 15m bar CLOSE at or after the 09:00 bar that is above the range high (long) or below the range low (short), one trade per day at most",
+      "stop": "the other side of the range (range low for a long, range high for a short)",
+      "target_r": 2.0,
+      "min_stop_atr": 0.5,
+      "min_stop_note": "the day is skipped when the stop distance is under 0.5 x ATR(14): a stop that tight makes R meaningless once costs are paid. This is a sanity filter written before any result.",
+      "exit": "stop, the 2R target, or the 20:00 UTC session exit"
+    },
+    "primary": {
+      "label": "VWAP reversion in RANGE against VWAP reversion in all regimes",
+      "metric": "difference of average R: mean R of VWAP-reversion trades entered in the RANGE regime minus mean R of ALL VWAP-reversion trades, with a week-block bootstrap 95% interval; RANGE is a part of ALL, so the two are not independent groups and the difference only says how much the RANGE filter moves the average",
+      "secondary": "every other cell of the grid (4 strategies x 5 columns), each shown with n, average R, win rate, profit factor and a week-block interval for the average R; with 20 cells about one will look 'significant' by chance alone"
+    }
+  }
+}

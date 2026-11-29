@@ -7,7 +7,7 @@ A note on the older documents. The research phases were written by an AI build a
 ## Method and decisions
 | File | What it is |
 |---|---|
-| `DECISIONS.md` | Decision log, D1 to D55 (decided vs proposed, with the reason) |
+| `DECISIONS.md` | Decision log, D1 to D59b (decided vs proposed, with the reason) |
 | `HOW_WE_TEST.md` | The test method in plain language: sealed holdout, trial counting, deflated Sharpe |
 | `COSTS_VANTAGE.md` | Cost model for BTC CFDs, with every figure marked UNVERIFIED |
 | `macro_events_README.md` | Coverage and limits of the macro event files in `../context/` |
@@ -16,7 +16,8 @@ A note on the older documents. The research phases were written by an AI build a
 | File | What it is |
 |---|---|
 | `SR_RADAR.md` | SR channel radar: method, thresholds, alerts |
-| `NEWS_ENGINE.md` | News feed and the sandboxed LLM news-impact scorer, with the hit-rate versus base-rate check |
+| `NEWS_ENGINE.md` | News feed and the sandboxed LLM news-impact scorer, with the hit-rate versus base-rate check, big-news rules and the news history study |
+| `QUANT.md` | Quant lab: Monte Carlo, market regimes and forecast, session clock, size helper, volume profile, strategy-by-regime grid, with the honest results |
 | `MACRO_BRIEF.md` | Rule-based morning macro brief |
 | `ALERTS_SETUP.md` | Telegram alert layer (dry-run by default, never places orders) |
 
@@ -30,6 +31,7 @@ A note on the older documents. The research phases were written by an AI build a
 | `research/R6_plan_review.md` | Candid plan review: mistakes, restart tripwires, alternatives |
 | `research/R7_regime_strategies.md` | Regime-based strategy families, graded evidence |
 | `research/R8_public_repos.md` | Concepts from public day-trading repositories (no code copied) |
+| `research/QUANT_METHODS_BRIEF.md` | Methods brief behind the Quant lab (Monte Carlo, Markov regimes, bootstrap) |
 | `research/sr_radar_study*` | Output of the SR radar study |
 
 ## Research phases
@@ -42,6 +44,8 @@ A note on the older documents. The research phases were written by an AI build a
 | `phase3/preregistration*.md`, `phase3/phase3_build.md` | Frozen Phase 3 rules (v2.1 is the live one) and the build note |
 | `phase4/` | Regime search: plan (hashed), results, regime re-cut |
 | `phase5/` | Condition search: plan (hashed), results |
+| `q2/`, `q3/` | Stored Quant lab study results (confluence study, Q3 results): in-sample, nothing in the ledger |
+| `../data/news_history/` | Public-news event list and the study of how BTC moved after them |
 | `../data/phase3`, `phase4`, `phase5` | Raw per-run results and analysis output (JSONL, JSON) |
 | `../data/ledger/trials.jsonl` | The hash-chained trial ledger |
 

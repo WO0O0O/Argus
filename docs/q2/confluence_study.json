@@ -1,0 +1,239 @@
+{
+ "label": "In-sample, not proven",
+ "configVersion": 1,
+ "window": {
+  "start": 1727740800,
+  "end": 1759276800
+ },
+ "minuteRows": 532800,
+ "table": [
+  {
+   "hours": "all",
+   "horizonMin": 15,
+   "high": {
+    "n": 23,
+    "hit": 0.30434782608695654,
+    "meanBps": -17.8891234652241
+   },
+   "mid": {
+    "n": 43,
+    "hit": 0.7209302325581395,
+    "meanBps": 11.74302313189418
+   },
+   "none": {
+    "n": 144,
+    "hit": 0.5902777777777778,
+    "meanBps": 2.9127609967429517
+   },
+   "primary": false,
+   "interpretable": false,
+   "diffHit": -0.28592995169082125,
+   "diffMeanBps": -20.80188446196705,
+   "diffHitCi95": [
+    -0.5026371308016878,
+    0.16666666666666663
+   ],
+   "diffMeanBpsCi95": [
+    -37.66166041370657,
+    8.104769244852639
+   ]
+  },
+  {
+   "hours": "all",
+   "horizonMin": 60,
+   "high": {
+    "n": 23,
+    "hit": 0.30434782608695654,
+    "meanBps": -12.463216459573257
+   },
+   "mid": {
+    "n": 43,
+    "hit": 0.4418604651162791,
+    "meanBps": -0.753929181783018
+   },
+   "none": {
+    "n": 144,
+    "hit": 0.5,
+    "meanBps": 2.74390834685587
+   },
+   "primary": true,
+   "interpretable": false,
+   "diffHit": -0.19565217391304346,
+   "diffMeanBps": -15.207124806429126,
+   "diffHitCi95": [
+    -0.47024198822759966,
+    0.23653198653198654
+   ],
+   "diffMeanBpsCi95": [
+    -50.88191034849254,
+    27.034535626434963
+   ]
+  },
+  {
+   "hours": "all",
+   "horizonMin": 240,
+   "high": {
+    "n": 23,
+    "hit": 0.43478260869565216,
+    "meanBps": 4.819791653413753
+   },
+   "mid": {
+    "n": 43,
+    "hit": 0.5348837209302325,
+    "meanBps": 1.006401688850746
+   },
+   "none": {
+    "n": 144,
+    "hit": 0.5625,
+    "meanBps": 8.384091640350562
+   },
+   "primary": false,
+   "interpretable": false,
+   "diffHit": -0.12771739130434784,
+   "diffMeanBps": -3.564299986936809,
+   "diffHitCi95": [
+    -0.32012195121951215,
+    0.13812544045102182
+   ],
+   "diffMeanBpsCi95": [
+    -53.05442482063722,
+    75.85284355183961
+   ]
+  },
+  {
+   "hours": "08-17",
+   "horizonMin": 15,
+   "high": {
+    "n": 10,
+    "hit": 0.3,
+    "meanBps": -24.21817763357248
+   },
+   "mid": {
+    "n": 21,
+    "hit": 0.8571428571428571,
+    "meanBps": 24.710041595321268
+   },
+   "none": {
+    "n": 42,
+    "hit": 0.5476190476190477,
+    "meanBps": -2.9474111978912614
+   },
+   "primary": false,
+   "interpretable": false,
+   "diffHit": -0.24761904761904768,
+   "diffMeanBps": -21.270766435681217,
+   "diffHitCi95": [
+    -0.5714285714285714,
+    0.5428571428571429
+   ],
+   "diffMeanBpsCi95": [
+    -54.70360289841416,
+    36.39443862278857
+   ]
+  },
+  {
+   "hours": "08-17",
+   "horizonMin": 60,
+   "high": {
+    "n": 10,
+    "hit": 0.2,
+    "meanBps": -33.37228761416345
+   },
+   "mid": {
+    "n": 21,
+    "hit": 0.47619047619047616,
+    "meanBps": 2.488325347761974
+   },
+   "none": {
+    "n": 42,
+    "hit": 0.5238095238095238,
+    "meanBps": 1.5443907875926992
+   },
+   "primary": false,
+   "interpretable": false,
+   "diffHit": -0.3238095238095238,
+   "diffMeanBps": -34.916678401756144,
+   "diffHitCi95": [
+    -0.6310077519379845,
+    0.5882352941176471
+   ],
+   "diffMeanBpsCi95": [
+    -84.47797083249466,
+    50.7128997698027
+   ]
+  },
+  {
+   "hours": "08-17",
+   "horizonMin": 240,
+   "high": {
+    "n": 10,
+    "hit": 0.5,
+    "meanBps": 0.31833641552014524
+   },
+   "mid": {
+    "n": 21,
+    "hit": 0.6190476190476191,
+    "meanBps": 4.222736985850676
+   },
+   "none": {
+    "n": 42,
+    "hit": 0.6904761904761905,
+    "meanBps": 39.204790985176764
+   },
+   "primary": false,
+   "interpretable": false,
+   "diffHit": -0.19047619047619047,
+   "diffMeanBps": -38.88645456965662,
+   "diffHitCi95": [
+    -0.5177304964539007,
+    0.24561403508771928
+   ],
+   "diffMeanBpsCi95": [
+    -122.07501494104378,
+    180.8545907022641
+   ]
+  }
+ ],
+ "weeks": 34,
+ "events": 210,
+ "counts": {
+  "days": 365,
+  "channelDays": {
+   "HIGH": 57,
+   "MID": 94,
+   "NONE": 8923
+  },
+  "noProfileDays": 0,
+  "skippedNoForward": 0
+ },
+ "weights": {
+  "poc": 2.0,
+  "hvn": 1.0,
+  "highMin": 2.0
+ },
+ "method": {
+  "window": "every UTC day of the allowed year 2024-10-01 to 2025-09-30",
+  "profile_lookback_days": 5,
+  "profile_bar": "1m",
+  "profile_rule": "For each UTC day D the profile is built from the 1-minute bars of the 5 days BEFORE D (nothing from D) and the channels are those a trader could know at 00:00 UTC of D (src/radar, as in src/radar/study.py); both are held fixed through the day.",
+  "event": "The FIRST TOUCH of each channel in each UTC day, found with the same ChannelWatch state machine as the live radar (src/radar/touch.py, 2 hour debounce, TOUCH only, not INSIDE). Bounce direction: long when support is touched from above, short when resistance is touched from below.",
+  "outcome": "Signed forward move in basis points from the close of the touch bar to the close h minutes later, in the bounce direction, no costs. A hit = the signed move above zero.",
+  "horizons_min": [
+   15,
+   60,
+   240
+  ],
+  "primary": {
+   "horizon_min": 60,
+   "hours": "all",
+   "metric": "difference in hit rate, HIGH minus NONE"
+  },
+  "secondary": "every other horizon, the 08:00-17:00 UTC subset, and the mean signed move: reported with n, never read as confirmation. 3 horizons x 2 hour sets x 2 metrics = 12 comparisons are shown.",
+  "bootstrap": {
+   "resamples": 1000,
+   "block": "calendar week",
+   "seed": 20261128
+  },
+  "min_events_per_group": 30
+ }
+}

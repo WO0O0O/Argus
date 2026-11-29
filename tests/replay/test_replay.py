@@ -594,7 +594,7 @@ class StaticAndGuards(unittest.TestCase):
         self.assertEqual(sorted(set(re.findall(r"/api/replay/(\w+)", self.js))), ["candles", "channels", "info"])
 
     def test_page_loads_the_replay_script_before_app_js(self):
-        self.assertEqual(re.findall(r'<script src="([^"]+)"', self.html), ["/vendor/lightweight-charts.js", "/vendor/lightweight-charts-drawing.js", "/replay.js", "/app.js"])
+        self.assertEqual(re.findall(r'<script src="([^"]+)"', self.html), ["/vendor/lightweight-charts.js", "/vendor/lightweight-charts-drawing.js", "/replay.js", "/quant.js", "/app.js"])
 
     def test_the_variants_counter_and_the_honesty_text_are_present(self):
         for needle in ("Variants tried on this period", "NOT a test", "NOT written to the research ledger", "docs/HOW_WE_TEST.md", "overfits", "random start".capitalize().replace("Random start", "Random start"), "Asia block", "UNVERIFIED"):

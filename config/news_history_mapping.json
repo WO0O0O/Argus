@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "pinned": "2026-11-28 (D56, revised after independent review: scheduled categories only, same-UTC-hour base rate), written BEFORE the revised study results were looked at; a changed value means a new version and a new decision line",
+  "note": "Maps the news_impact categories (src/news_impact/schema.py CATEGORIES) to the history categories of data/news_history/events.json. A live story is BIG if its news-impact magnitude is 3, OR its news-impact category maps to at least one SCHEDULED history category (cpi_shock, fomc_decision) that qualifies in data/news_history/study.json (cluster-adjusted n >= min_n events and share of |z| >= 2 at least min_ratio x the SAME-UTC-HOUR base rate on any of 1h, 4h, 24h). Curated categories are descriptive only and never qualify. Descriptive, not a tested signal. 'other' and 'tech/security' deliberately map to nothing (a tech/security story is not a quantum-computing story).",
+  "big_magnitude": 3,
+  "min_ratio": 1.5,
+  "min_n": 8,
+  "map": {
+    "hack/exploit": [
+      "exchange_collapse_hack"
+    ],
+    "regulation": [
+      "regulation"
+    ],
+    "macro-rates": [
+      "fomc_decision",
+      "cpi_shock",
+      "fed_unscheduled"
+    ],
+    "geopolitics": [
+      "war_geopolitics",
+      "tariff_shock",
+      "macro_shock"
+    ],
+    "ETF/institutional flows": [
+      "etf",
+      "treasury_buy"
+    ],
+    "tech/security": [],
+    "adoption": [
+      "sovereign_adoption",
+      "corporate_adoption",
+      "halving"
+    ],
+    "other": []
+  }
+}

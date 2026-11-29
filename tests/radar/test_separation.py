@@ -29,7 +29,7 @@ def live_net_files():
 
 
 BRIEF_READER = "src/brief/market.py"        # work order 5: the one brief module that READS the radar folder; research files must not reach it either (checked below)
-NOT_RESEARCH = ("sr_radar.py", "alerts.py", "macro_brief.py", "journal.py", "pressure_watch.py", "news_impact_watch.py")        # live-side entry points: the radar runner, the alert runner, the morning brief and the trade journal (explicitly NOT research)
+NOT_RESEARCH = ("sr_radar.py", "alerts.py", "macro_brief.py", "journal.py", "pressure_watch.py", "news_impact_watch.py", "news_history_study.py", "q3_results.py")        # live-side entry points: the radar runner, the alert runner, the morning brief and the trade journal (explicitly NOT research)
 ALLOWED_TO_USE_LIVE = {"scripts/sr_radar.py", "src/radar/service.py", "app/channels.py"}       # app/channels.py reads state.json by path; it imports none of them (checked below)
 RESEARCH_DIRS = ("src/backtester", "src/explore", "src/strategies", "src/export", "src/data", "src/engine")
 RESEARCH_RADAR = ("src/radar/__init__.py", "src/radar/candles.py", "src/radar/channels.py", "src/radar/score.py", "src/radar/touch.py", "src/radar/indicators.py", "src/radar/study.py")
@@ -371,6 +371,88 @@ class ReplaySeparation(unittest.TestCase):
         self.assertEqual(W.SEAL_START, pin["holdout_start_epoch"])
         self.assertEqual(W.SEAL_END, candles.FLOOR_TS)
         self.assertEqual(W.SEAL_END - W.SEAL_START, 525600 * 60)
+
+
+class NewsHistorySeparation(unittest.TestCase):
+    """D56: the news history study is live-side CONTEXT (descriptive, never a tested signal). It reads candles only through src.replay.store (sealed guard), and no research file may reach it."""
+    FILES = ["app/news_history.py", "scripts/news_history_study.py"] + py_files("src/news_history")
+
+    def test_the_files_exist_and_the_script_is_excluded_from_research_on_purpose(self):
+        self.assertIn("src/news_history/study.py", self.FILES)
+        self.assertIn("src/news_history/hourly.py", self.FILES)
+        self.assertNotIn("scripts/news_history_study.py", research_files())
+
+    def test_no_research_file_reaches_or_names_the_news_history_code(self):
+        mine = set(self.FILES)
+        for rel in research_files():
+            self.assertFalse(closure(rel) & mine, "%s reaches %s" % (rel, sorted(closure(rel) & mine)))
+            src = open(os.path.join(ROOT, rel)).read()
+            for name in ("news_history", "news-history"):
+                self.assertNotIn(name, src, "%s names %s" % (rel, name))
+
+    def test_the_news_history_code_reaches_no_live_module_and_no_fetcher_except_through_the_replay_store(self):
+        other = live_net_files() - {"src/brief/net.py"}
+        for rel in self.FILES:
+            reach = closure(rel)
+            self.assertFalse(reach & (LIVE_FILES | {BRIEF_READER}), rel)
+            self.assertFalse(reach & other, "%s reaches %s" % (rel, sorted(reach & other)))
+            mods = imports_of(rel)
+            self.assertNotIn("src.brief.net", mods, rel)
+            self.assertFalse([m for m in mods if m.split(".")[0] in ("socket", "http", "subprocess", "ftplib", "smtplib")], rel)
+            self.assertFalse([m for m in mods if m.split(".")[0] == "urllib" and m != "urllib.parse" and not m.startswith("urllib.parse.")], rel)
+            src = open(os.path.join(ROOT, rel)).read()
+            for marker in PATH_MARKERS + ("data/ledger", "trials.jsonl", "journal.jsonl", "data/news_impact", "data/raw"):
+                self.assertNotIn(marker, src, "%s names %s" % (rel, marker))
+
+    def test_the_candle_path_is_the_replay_store(self):
+        self.assertIn("src.replay.store", imports_of("src/news_history/hourly.py"))
+        self.assertIn("src.replay.windows", imports_of("src/news_history/study.py"))
+
+
+class QuantSeparation(unittest.TestCase):
+    """D57: the quant panels are live-side CONTEXT (descriptive, in-sample, never a tested signal). src/quant is pure (stdlib only, no replay, app or network import); app/quant.py reads candles only through
+    src.replay.store (sealed guard) and gets the live feed injected; no research file may reach or name either."""
+    FILES = ["app/quant.py"] + py_files("src/quant")
+
+    def test_the_files_exist(self):
+        self.assertIn("src/quant/montecarlo.py", self.FILES)
+        self.assertIn("src/quant/regime.py", self.FILES)
+        for m in ("markov", "momentum", "q3config", "q3stats", "q3strat"):               # Q3 (D59): covered by the same purity and no-research-reach checks
+            self.assertIn("src/quant/%s.py" % m, self.FILES)
+
+    def test_src_quant_is_pure(self):
+        for rel in py_files("src/quant"):
+            mods = imports_of(rel)
+            bad = {m for m in mods if m.startswith(("src.replay", "src.brief", "app", "scripts")) or m.split(".")[0] in ("socket", "http", "subprocess", "ftplib", "smtplib", "urllib", "requests")}
+            self.assertFalse(bad, "%s imports %s" % (rel, sorted(bad)))
+            self.assertFalse(closure(rel) & (live_net_files() | LIVE_FILES | {BRIEF_READER}), rel)
+
+    def test_the_quant_code_reaches_no_live_module_and_no_fetcher_except_through_the_replay_store(self):
+        other = live_net_files() - {"src/brief/net.py"}
+        for rel in self.FILES:
+            reach = closure(rel)
+            self.assertFalse(reach & (LIVE_FILES | {BRIEF_READER}), rel)
+            self.assertFalse(reach & other, "%s reaches %s" % (rel, sorted(reach & other)))
+            mods = imports_of(rel)
+            self.assertNotIn("src.brief.net", mods, rel)
+            self.assertNotIn("app.candles", mods, rel)
+            src = open(os.path.join(ROOT, rel)).read()
+            for marker in PATH_MARKERS + ("data/ledger", "trials.jsonl", "journal.jsonl", "data/news_impact", "data/raw"):
+                self.assertNotIn(marker, src, "%s names %s" % (rel, marker))
+
+    def test_no_research_file_reaches_or_names_the_quant_code(self):
+        mine = set(self.FILES)
+        for rel in research_files():
+            self.assertFalse(closure(rel) & mine, rel)
+            src = open(os.path.join(ROOT, rel)).read()
+            for name in ("src.quant", "app.quant"):
+                self.assertNotIn(name, src, "%s names %s" % (rel, name))
+
+    def test_the_server_is_the_only_importer_of_app_quant(self):
+        for d in ("src", "app", "scripts"):
+            for rel in py_files(d):
+                if "app.quant" in imports_of(rel):
+                    self.assertIn(rel, ("app/server.py", "scripts/q3_results.py"))      # the stored-results script is a live-side tool (NOT_RESEARCH) that runs the Q3 studies offline
 
 
 if __name__ == "__main__":

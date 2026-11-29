@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "pinned": "2026-11-28",
+  "note": "Thresholds written to this file before the FIRST regime run (D57, 2026-11-28). After the first results a drift was noticed (the ATR is in price units, so in a long rally it reads as high volatility more often); the thresholds were deliberately kept at version 1 (D57a), so the results are NOT independent of that observation. Do not tune them by looking at outcomes; any change needs a new decision entry and a new version.",
+  "bar": "1h",
+  "ema_len": 50,
+  "slope_lookback_bars": 12,
+  "slope_min_atr": 0.5,
+  "atr_len": 14,
+  "atr_pct_window": 720,
+  "atr_pct_min_history": 240,
+  "atr_pct_high": 0.80,
+  "er_len": 24,
+  "er_min": 0.25,
+  "order_note": "HIGH_VOL if the ATR percentile rank is at least atr_pct_high. Else RANGE if the efficiency ratio over er_len bars is below er_min. Else TREND_UP if close is above the EMA and the EMA moved up by at least slope_min_atr ATRs over slope_lookback_bars; TREND_DOWN is the mirror. Anything left is RANGE."
+}

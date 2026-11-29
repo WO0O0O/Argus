@@ -990,7 +990,7 @@
   // ---------- News tab (decision D50): headlines fetched SERVER-SIDE from Google News RSS (/api/news). Every title is inserted with textContent. A story links out ONLY if its URL is https and its host is
   // news.google.com or a named outlet (the same whitelist as src/news/feed.py); the anchor gets its href through setAttribute after that check, plus target=_blank and rel=noopener noreferrer.
   var NEWS_HOSTS = ["news.google.com", "reuters.com", "bloomberg.com", "ft.com", "wsj.com", "cnbc.com", "coindesk.com", "theblock.co", "decrypt.co", "cointelegraph.com"];
-  var NW = { view: "front", open: null, more: {}, imp: null, impAll: [], press: null, scorer: null, sel: null, minImp: 0, secs: { btc: true, macro: true, inst: true, geo: true }, data: null, kinds: { "macro": true, "BTC": true, "institutional": true }, timer: null, out: null };
+  var NW = { bigNext: null, view: "front", open: null, more: {}, imp: null, impAll: [], press: null, scorer: null, sel: null, minImp: 0, secs: { btc: true, macro: true, inst: true, geo: true }, data: null, kinds: { "macro": true, "BTC": true, "institutional": true }, timer: null, out: null };
   function newsSafeUrl(u) {
     try {
       var p = new URL(u), host = p.hostname.toLowerCase();
@@ -1183,6 +1183,33 @@
     dr.appendChild(nwDetail(it, h("div", { class: "nfdet" })));
     return dr;
   }
+  // BIG NEWS strip (D56a): stories flagged big in the last 24 h, each with the reason in words, plus the next scheduled CPI/FOMC release. Descriptive history, not a signal.
+  function nwUntil(ts) {
+    var m = Math.round((ts - Date.now() / 1000) / 60);
+    if (m < 60) return "in " + Math.max(m, 0) + " min";
+    if (m < 2880) return "in " + Math.floor(m / 60) + " h " + (m % 60) + " min";
+    return "in " + Math.floor(m / 1440) + " days";
+  }
+  function nwBigStrip() {
+    var now = Date.now() / 1000, strip = h("section", { class: "nfbig", "aria-label": "Big news" });
+    strip.appendChild(h("div", { class: "nfsech", text: "BIG NEWS · LAST 24 H" }));
+    var list = (NW.impAll || []).filter(function (s) { return s.big && s.clusterLead !== false && isNum(s.ts) && now - s.ts <= 86400; }).sort(function (a, b) { return b.ts - a.ts; });     // D58: one row per event (the lead story of a cluster)
+    if (!NW.imp) strip.appendChild(h("div", { class: "dim nfbigrow", text: "Loading…" }));
+    else if (!list.length) strip.appendChild(h("div", { class: "dim nfbigrow", text: "No big story in the last 24 hours. Big = rated magnitude 3, or the scheduled CPI/FOMC release itself." }));
+    list.forEach(function (s) {
+      var arrow = s.direction > 0 ? "▲" : s.direction < 0 ? "▼" : "◆";
+      var row = h("div", { class: "nfbigrow", role: "button", tabindex: "0", onclick: function () { NW.open = nwKey(s.title); drawNews(); }, onkeydown: function (e) { if (e.key === "Enter") { NW.open = nwKey(s.title); drawNews(); } } },
+        h("span", { class: "mono dim nflt", text: nwHm(s.ts) }), h("span", { class: "nfbigdir " + (s.direction > 0 ? "up" : s.direction < 0 ? "dn" : "dim"), text: arrow }), h("span", { class: "nfbigt", title: s.title, text: s.title }),
+        s.clusterMore > 0 ? h("span", { class: "nfbigmore", title: "Other outlets reporting the same event: " + (s.clusterSources || []).join(", ") + (s.clusterMore > (s.clusterSources || []).length ? " and others" : ""), text: "+" + s.clusterMore + " more source" + (s.clusterMore > 1 ? "s" : "") }) : null);
+      var why = h("div", { class: "nfbigwhy", text: "Why big: " + (s.bigReason || "flagged big") + (s.bigNote ? " · " + s.bigNote : "") });
+      strip.appendChild(row); strip.appendChild(why);
+    });
+    var nx = NW.bigNext;
+    if (nx && isNum(nx.ts)) strip.appendChild(h("div", { class: "nfbignext", title: "Release times from the BLS and Federal Reserve calendars (config/macro_blackouts.csv). Historically about 5 to 6 times the normal chance of a 2 sigma move in the next hour; the direction is not predictable.",
+      text: "Next scheduled: " + nx.kind + " · " + new Date(nx.ts * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC (" + nwUntil(nx.ts) + ")" }));
+    strip.appendChild(h("div", { class: "dim nfbigfoot", text: "Descriptive history, not a tested signal. Markers for these stories are on the Chart tab (Markers: Big only)." }));
+    return strip;
+  }
   function drawNewsFront() {
     var box = NW.out, d = NW.data;
     var all = d.items.slice(), win = all.filter(function (it) { return (it.ageMinutes || 0) <= 720; }), span = "12 h";
@@ -1198,6 +1225,7 @@
     if (NW.scorer && NW.scorer.mode !== "claude") stat.appendChild(h("span", { class: "ntw", title: "Keyword-rule fallback is scoring" + (NW.scorer.reason ? ": " + NW.scorer.reason : "") + ". The claude CLI is not scoring right now.", text: "RULES" }));
     stat.appendChild(h("span", { class: "info ntinfo", title: d.label + " Top stories are ordered by magnitude x confidence x 0.5^(age in hours / 3), with a small boost for macro and institutional stories, over the last " + span + ". That is a reading order, not a forecast. Impact is a model judgement of the likely BTC effect (or keyword rules as a fallback): untested, not a signal. Sections are keyword and category rules. A story appears in one section only; stories shown on top are not repeated below. Links open in a new tab from the details drawer.", text: "ⓘ" }));
     bar.appendChild(stat); box.appendChild(bar);
+    box.appendChild(nwBigStrip());
     // top stories + pressure
     var top = h("div", { class: "nftop" }), ts = h("div", { class: "nftops" });
     ts.appendChild(h("div", { class: "nfsech", text: "TOP STORIES · LAST " + span.toUpperCase() }));
@@ -1263,7 +1291,7 @@
   function loadNews() {
     api("/api/news-impact").then(function (j) {
       NW.imp = {}; NW.impAll = []; NW.press = null; NW.scorer = null;
-      if (j && j.ok) { j.stories.forEach(function (x) { NW.imp[nwKey(x.title)] = x; }); NW.impAll = j.stories; NW.press = j.pressure.score; NW.scorer = j.scorer; }
+      if (j && j.ok) { j.stories.forEach(function (x) { NW.imp[nwKey(x.title)] = x; }); NW.impAll = j.stories; NW.press = j.pressure.score; NW.scorer = j.scorer; NW.bigNext = j.bigNext || null; }
       drawNews();
     }).catch(function () {});
     api("/api/news").then(function (d) {
@@ -1281,9 +1309,11 @@
 
   // ---------- Chart tab (home): TradingView Lightweight Charts (vendored, /vendor/lightweight-charts.js). LIVE DISPLAY ONLY (decision D46): candles come from the app's own /api/candles; nothing here is research.
   // OVERLAY HOOK: any module can call TradeChart.setOverlay(name, levels) with levels = [{label, top, bottom (optional), kind: "support" | "resistance" | "inside" | "level"}]; a future source can plug in here (GEX uses its own price lines and right-edge profile since D52).
-  var CT = { ni: { data: null, on: true, min: 2 }, niPlug: null, niTip: null, niByTime: {}, tfSec: 0, panelW: 340, panelOff: false, wrap: null, panelBtn: null, sym: "BTCUSDT", tf: "15m", ema: true, rsi: false, vol: true, tfs: { "1D": true, "5D": true, "1W": true, "1M": true, "1Y": true }, minTier: 0, chart: null, candleS: null, volS: null, e50: null, e200: null, rsiS: null,
-             zones: null, candles: [], radar: null, brief: null, timers: [], warn: null, side: null, legend: null, box: null, overlays: {}, lastKey: "", gex: { on: false, days: "30", data: null, err: "" }, sec: null, news: null, reach: null, gexLines: [], gexProfile: [], press: { on: false, data: null }, prS: null, auto: true, zoneCbs: {}, autoBtn: null, autoLabel: null, autoTimer: null };
-  var CT_SYMS_ALL = [{ id: "BTCUSDT", label: "BTC" }, { id: "PAXGUSDT", label: "Gold (PAXG)" }];
+  var CT = { ni: { data: null, on: true, min: 0 }, rel: { data: null, on: true }, relByTime: {}, niPlug: null, niTip: null, niByTime: {}, tfSec: 0, regOn: true, panelW: 340, panelOff: false, wrap: null, panelBtn: null, sym: "BTCUSDT", tf: "15m", ema: true, rsi: false, vol: true, tfs: { "1D": true, "5D": true, "1W": true, "1M": true, "1Y": true }, minTier: 0, chart: null, candleS: null, volS: null, e50: null, e200: null, rsiS: null,
+             zones: null, candles: [], radar: null, brief: null, timers: [], warn: null, side: null, legend: null, box: null, overlays: {}, lastKey: "", gex: { on: false, days: "30", data: null, err: "" }, sec: null, news: null, reach: null, gexLines: [], gexProfile: [], press: { on: false, data: null }, reg: { on: false, data: null, band: null }, prS: null, auto: true, zoneCbs: {}, autoBtn: null, autoLabel: null, autoTimer: null };
+  CT.vp = { on: false, days: 5, data: null, scores: {}, seq: 0, lastZq: "", err: "" };         // Q2 (D58): volume profile overlay and the confluence score of each visible zone
+  CT.clk = { data: null, err: "" };                                                          // Q2 (D58): the small session clock in the side panel
+  var CT_SYMS_ALL = [{ id: "BTCUSDT", label: "BTC" },{ id: "PAXGUSDT", label: "Gold (PAXG)" }];
   var CT_SYMS = CT_SYMS_ALL.slice(0, 1);                       // BTC first (the owner, 2026-11-25): gold stays in the code path, add CT_SYMS_ALL[1] back to show it
   // Drawing tools (vendored lightweight-charts-drawing 0.9.0, MIT, D47). Drawings are saved in localStorage per symbol; every storage call is wrapped, a failure only means nothing is saved.
   var CT_TOOLS = [{ id: "horizontal-line", label: "Horizontal line", short: "H-line" }, { id: "ray", label: "Ray", short: "Ray" }, { id: "trend-line", label: "Trend line", short: "Trend" }, { id: "rectangle", label: "Zone", short: "Zone" },
@@ -1329,6 +1359,26 @@
             labels.push({ text: String(z.label || ""), y: top + 12 * vr, rank: isNum(z.rank) ? z.rank : 0 });
           });
         });
+        var vpd = CT.vp && CT.vp.on && CT.vp.data && CT.vp.data.profile ? CT.vp.data.profile : null;          // Q2 (D58): volume profile histogram on the right edge, POC and value-area lines
+        if (vpd) {
+          var vmax = Math.max.apply(null, vpd.volumes) || 1, maxLen = Math.min(W * 0.26, 150 * hr);
+          vpd.volumes.forEach(function (v, i) {
+            var p0 = vpd.low + i * vpd.binWidth, p1 = p0 + vpd.binWidth, ya = self.s.priceToCoordinate(p1), yb = self.s.priceToCoordinate(p0);
+            if (ya === null || yb === null) return;
+            var mid = p0 + vpd.binWidth / 2, len = v / vmax * maxLen;
+            ctx.fillStyle = mid >= vpd.val && mid <= vpd.vah ? "rgba(79,70,229,0.34)" : "rgba(124,135,148,0.28)";
+            ctx.fillRect(W - len, ya * vr, len, Math.max(1, (yb - ya) * vr - 1));
+          });
+          [[vpd.poc, "POC", "rgba(210,59,59,0.95)", false], [vpd.vah, "VAH", "rgba(79,70,229,0.85)", true], [vpd.val, "VAL", "rgba(79,70,229,0.85)", true]].forEach(function (ln) {
+            var y = self.s.priceToCoordinate(ln[0]);
+            if (y === null) return;
+            ctx.save();
+            ctx.strokeStyle = ln[2]; ctx.lineWidth = Math.max(1, (ln[3] ? 1 : 1.8) * vr); ctx.setLineDash(ln[3] ? [5 * hr, 4 * hr] : []);
+            ctx.beginPath(); ctx.moveTo(0, y * vr); ctx.lineTo(W, y * vr); ctx.stroke();
+            ctx.setLineDash([]); ctx.fillStyle = ln[2]; ctx.textAlign = "right"; ctx.fillText(ln[1] + " " + Math.round(ln[0]).toLocaleString(), W - maxLen - 6 * hr, y * vr - 3 * vr);
+            ctx.restore();
+          });
+        }
         var prof = CT.gexProfile || [], pmax = 0;
         prof.forEach(function (q) { pmax = Math.max(pmax, Math.abs(q.value)); });
         prof.forEach(function (q) {
@@ -1439,7 +1489,7 @@
     if (CT.autoTimer) { clearTimeout(CT.autoTimer); CT.autoTimer = null; }
     if (CT.dm) { try { CT.dm.destroy(); } catch (e) {} CT.dm = null; }
     if (CT.chart) { try { CT.chart.remove(); } catch (e) {} }
-    CT.gexLines = []; CT.gexProfile = []; CT.prS = null;
+    CT.gexLines = []; CT.gexProfile = []; CT.prS = null; CT.reg.band = null; CT.vp.seq++; if (CT.sizeBox) { CT.sizeBox.stop(); CT.sizeBox = null; }
     CT.niPlug = null; CT.niTip = null; CT.wrap = null; CT.chart = CT.candleS = CT.volS = CT.e50 = CT.e200 = CT.rsiS = CT.zones = null; CT.lastKey = "";
   }
   function ctBuild(el) {
@@ -1476,6 +1526,7 @@
     CT.chart.timeScale().subscribeVisibleTimeRangeChange(function (range) {
       if (CT.autoTimer) clearTimeout(CT.autoTimer);
       CT.autoTimer = setTimeout(function () { ctApplyAuto(range); }, 250);
+      ctRegDraw();
     });
     ctApplyRsi();
     return true;
@@ -1562,6 +1613,7 @@
     ctPressPaint();
     if (first) ts.fitContent(); else if (r) ts.setVisibleLogicalRange(r);
     ctNiMarkers();
+    ctRegDraw();
   }
   function ctLoadCandles() {
     var sym = CT.sym, tf = CT.tf, key = sym + "|" + tf;
@@ -1588,7 +1640,7 @@
     var on = [];
     CT_TFS_ALL.forEach(function (tf) { if (CT.tfs[tf]) on.push(tf); if (CT.zoneCbs[tf]) CT.zoneCbs[tf].checked = !!CT.tfs[tf]; });
     if (CT.autoBtn) CT.autoBtn.classList.toggle("on", CT.auto);
-    if (CT.autoLabel) CT.autoLabel.textContent = (CT.auto ? "Auto: " : "Manual: ") + (on.length ? on.join(" + ") : "none");
+    if (CT.autoLabel) CT.autoLabel.textContent = (CT.auto ? "" : "Manual: ") + (on.length ? on.join(" + ") : "none");
   }
   function ctApplyAuto(range) {
     if (!CT.auto || !range || !isNum(range.from) || !isNum(range.to) || range.to <= range.from) return;
@@ -1604,8 +1656,59 @@
     if (!d || !d.present) return [];
     return d.channels.filter(function (c) { return CT.tfs[c.tf] && TIER_RANK[c.tier] >= CT.minTier; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 25).map(function (c) {
       var kind = price === null ? "level" : price > c.top ? "support" : price < c.bottom ? "resistance" : "inside";
-      return { label: c.tf + " " + c.tier + " " + fx(c.score, 1), top: c.top, bottom: c.bottom, kind: kind, rank: c.score };
+      var vs = CT.vp.on ? CT.vp.scores[ctZkey(c.top, c.bottom)] : undefined;
+      return { label: c.tf + " " + c.tier + " " + fx(c.score, 1) + (isNum(vs) && vs >= 1 ? " · vol conf " + vs : ""), top: c.top, bottom: c.bottom, kind: kind, rank: c.score };
     });
+  }
+  // ---------- Q2 (D58): volume profile on the chart and the confluence score of each zone (maths on the server, src/quant/volprofile.py; weights pinned in config/quant_q2.json)
+  function ctZkey(top, bottom) { return top.toFixed(2) + "-" + bottom.toFixed(2); }
+  function ctVpZones() {
+    var seen = {}, out = [];
+    ctZoneList().forEach(function (z) { var k = ctZkey(z.top, z.bottom); if (!seen[k]) { seen[k] = true; out.push(k); } });
+    return out;
+  }
+  function ctVpLoad() {
+    CT.vp.err = "";
+    if (!CT.vp.on) { CT.vp.data = null; CT.vp.scores = {}; CT.vp.lastZq = ""; if (CT.zones) CT.zones.redraw(); setOverlay("radar", ctZoneList()); ctVpSide(); return; }
+    var zk = ctVpZones(), zq = zk.join(","), seq = ++CT.vp.seq;
+    CT.vp.lastZq = zq;
+    api("/api/quant/profile?days=" + CT.vp.days + (zq ? "&zones=" + zq : "")).then(function (d) {
+      if (seq !== CT.vp.seq || S.tab !== "chart") return;
+      CT.vp.data = d; CT.vp.scores = {};
+      (d.zones || []).forEach(function (z) { CT.vp.scores[ctZkey(z.top, z.bottom)] = z.score; });
+      setOverlay("radar", ctZoneList()); if (CT.zones) CT.zones.redraw(); ctVpSide();
+    }).catch(function (e) { if (seq !== CT.vp.seq) return; CT.vp.data = null; CT.vp.err = "Could not load the volume profile (" + e.message + ")."; if (CT.zones) CT.zones.redraw(); ctVpSide(); });
+  }
+  function ctVpMaybe() { if (CT.vp.on && ctVpZones().join(",") !== CT.vp.lastZq) ctVpLoad(); }
+  function ctVpSide() {
+    var box = ctBody("vprof"); if (!box) return;
+    var d = CT.vp.data;
+    if (!CT.vp.on) { box.appendChild(h("div", { class: "note faint", text: "Off. Tick 'Profile' in the top bar to draw it on the chart." })); return; }
+    if (CT.vp.err) { box.appendChild(h("div", { class: "note badc", text: CT.vp.err })); return; }
+    if (!d || !d.profile) { box.appendChild(h("div", { class: "note", text: "Loading…" })); return; }
+    var P = d.profile;
+    box.appendChild(h("div", { class: "note ctrow regnow", title: "Point of control: the price with the most volume in the lookback. Value area: the band holding 70% of the volume (VAH top, VAL bottom). Computed from " + d.bars + " " + d.tf + " candles. In-sample, not proven.", text: "POC " + Math.round(P.poc).toLocaleString() + " · VA " + Math.round(P.val).toLocaleString() + " to " + Math.round(P.vah).toLocaleString() }));
+    box.appendChild(h("div", { class: "note faint ctrow", text: d.days + "-day lookback · " + P.hvn.length + " high-volume nodes · " + P.lvn.length + " low" }));
+    var best = (d.zones || []).filter(function (z) { return z.score >= 1; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 3);
+    if (best.length) best.forEach(function (z) { box.appendChild(h("div", { class: "note ctrow", title: "Confluence score " + z.score + ": " + (z.hasPoc ? "contains the POC (+" + d.weights.poc + ") " : "") + (z.hasHvn ? "contains a high-volume node (+" + d.weights.hvn + ")" : ""), text: "Channel " + Math.round(z.bottom).toLocaleString() + "-" + Math.round(z.top).toLocaleString() + ": confluence " + z.score + (z.hasPoc ? " (POC)" : " (HVN)") })); });
+    else box.appendChild(h("div", { class: "note faint ctrow", text: (d.zones || []).length ? "No visible zone holds the POC or a high-volume node." : "No zones to score (the radar is off or no timeframe is ticked)." }));
+  }
+  // ---------- Q2 (D58): the small session clock (volatility and volume by UTC hour, never direction). The big one is in the Quant lab.
+  function ctLoadClock() {
+    api("/api/quant/clock").then(function (d) { CT.clk.data = d; CT.clk.err = ""; ctClkDraw(); }).catch(function (e) { CT.clk.data = null; CT.clk.err = "Could not load the clock (" + e.message + ")."; ctClkDraw(); });
+  }
+  function ctClkDraw() {
+    var box = ctBody("clock"); if (!box) return;
+    var d = CT.clk.data, TQ = window.TradeQuant;
+    if (CT.clk.err) { box.appendChild(h("div", { class: "note badc", text: CT.clk.err })); return; }
+    if (!d || !d.slots || !TQ || !TQ.clockSvg) { box.appendChild(h("div", { class: "note", text: "Loading…" })); return; }
+    var now = new Date(), dow = now.getUTCDay(), grp = dow === 0 || dow === 6 ? "weekend" : "weekday", hr = now.getUTCHours(), slot = d.slots[hr];
+    box.appendChild(h("div", { class: "qclockmini" }, TQ.clockSvg(d, { compact: true, group: grp, metric: "tr" })));
+    var rank = d.slots.filter(function (s) { return isNum(s[grp].medTrPct); }).sort(function (a, b) { return b[grp].medTrPct - a[grp].medTrPct; }), pos = rank.indexOf(slot) + 1;
+    var asia = hr >= d.marks.asia[0] && hr < d.marks.asia[1];
+    box.appendChild(h("div", { class: "note ctrow regnow", title: "Median high-to-low range of the hourly bar, as a percent of price, over the allowed year 2024-10 to 2025-09 (" + grp + "s). Volatility and volume only: hour-of-day direction does not persist (Baur et al. 2019). In-sample, not proven.",
+      text: "Now " + two(hr) + ":" + two(now.getUTCMinutes()) + " UTC (" + grp + "): typical swing " + (isNum(slot[grp].medTrPct) ? slot[grp].medTrPct.toFixed(2) + "%" : "n/a") + (pos ? " · " + pos + " of 24 busiest" : "") }));
+    box.appendChild(h("div", { class: "note faint ctrow", text: (asia ? "Asia span (no trading) · " : "") + "US open " + d.marks.usOpen + " UTC today · London fix " + d.marks.londonFix + " UTC · funding 00, 08, 16" }));
   }
   function ctLoadRadar() {
     var sym = CT.sym;
@@ -1618,6 +1721,7 @@
       else if (!d.feedOk) w.push({ s: "Radar feed problem", t: "Radar feed problem: " + d.feedMessage, bad: true });
       CT.radarWarn = w;
       setOverlay("radar", ctZoneList());
+      ctVpMaybe();
       ctSide();
     }).catch(function () { CT.radar = null; CT.radarWarn = [{ s: "Radar unavailable", t: "Could not load the radar state from the app server.", bad: true }]; setOverlay("radar", []); ctSide(); });
   }
@@ -1713,25 +1817,62 @@
   }
   // News impact (decision D53): MODEL JUDGEMENT, UNTESTED. The page only reads /api/news-impact (cache files of the background worker); it never starts a scorer.
   var NI_SIZE = { 1: 1, 2: 1.5, 3: 2 };
+  function niMarkSize(w) { return w >= 9 ? 3 : w >= 5 ? 2 : w >= 3 ? 1.5 : 1; }
   function ni() { return CT.ni && CT.ni.data && CT.ni.data.ok ? CT.ni.data : null; }
   function niSigned(x, d) { return (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d === undefined ? 1 : d); }
+  function ctLoadCal() {
+    api("/api/news-calendar").then(function (d) { CT.rel.data = d && d.ok ? d : null; ctNiMarkers(); }).catch(function () { CT.rel.data = null; ctNiMarkers(); });
+  }
+  // How BTC reacted in the first hour after a release, from the candles on the chart (open of the release bar to the close of the bar that ends an hour later; one bar if the timeframe is longer).
+  function ctRelMove(r) {
+    var cs = CT.candles, tf = CT.tfSec, i0 = -1, i1 = -1, i;
+    for (i = 0; i < cs.length; i++) { if (cs[i][0] <= r.ts && r.ts < cs[i][0] + tf) i0 = i; if (cs[i][0] + tf <= r.ts + 3600) i1 = i; }
+    if (i0 < 0) return null;
+    if (i1 < i0) i1 = i0;
+    var a = cs[i0][1], b = cs[i1][4];
+    return isNum(a) && a > 0 && isNum(b) ? (b / a - 1) * 100 : null;
+  }
+  // Small grey squares at every past CPI/FOMC release inside the loaded candles (history list to 2025-09, calendar from 2026-10); fills CT.relByTime for the tooltip.
+  function ctRelMarkers() {
+    var out = [];
+    if (!(CT.rel.on && CT.rel.data && CT.candles.length && CT.tfSec)) return out;
+    var rt0 = CT.candles[0][0], rt1 = CT.candles[CT.candles.length - 1][0] + CT.tfSec, nowS = Date.now() / 1000;
+    CT.rel.data.releases.forEach(function (r) {
+      if (r.ts < rt0 || r.ts >= rt1 || r.ts > nowS) return;
+      var t = Math.floor(r.ts / CT.tfSec) * CT.tfSec;
+      (CT.relByTime[t] = CT.relByTime[t] || []).push(r);
+      out.push({ time: t, position: "aboveBar", shape: "square", color: "#7c8794", size: 0.7, text: r.kind, id: "rel" + r.ts });
+    });
+    return out;
+  }
   function ctLoadNi() {
     api("/api/news-impact").then(function (d) { CT.ni.data = d; ctNiMarkers(); ctSide(); })
       .catch(function () { CT.ni.data = { ok: false, error: "Could not load the news impact." }; ctNiMarkers(); ctSide(); });
   }
   // Markers on the chart at each scored story's publish time (snapped to its candle): green up arrow bullish, red down arrow bearish, size by magnitude. Hover (crosshair) shows the headline.
   function ctNiMarkers() {
-    CT.niByTime = {};
+    CT.niByTime = {}; CT.relByTime = {};
     var L = window.LightweightCharts, d = ni();
     if (!CT.candleS || !L || !L.createSeriesMarkers) return;
-    var list = [];
+    var list = ctRelMarkers();
     if (CT.ni.on && d && CT.candles.length && CT.tfSec) {
       var t0 = CT.candles[0][0], t1 = CT.candles[CT.candles.length - 1][0] + CT.tfSec, tf = CT.tfSec;
+      var agg = {};
       d.stories.forEach(function (s) {
-        if (!(s.direction === 1 || s.direction === -1) || !isNum(s.ts) || s.magnitude < CT.ni.min || s.ts < t0 || s.ts >= t1) return;
-        var t = Math.floor(s.ts / tf) * tf;
-        (CT.niByTime[t] = CT.niByTime[t] || []).push(s);
-        list.push({ time: t, position: s.direction > 0 ? "belowBar" : "aboveBar", shape: s.direction > 0 ? "arrowUp" : "arrowDown", color: s.direction > 0 ? "#0f8a5f" : "#d23b3b", size: NI_SIZE[s.magnitude] || 1, id: s.id });
+        var dirOk = s.direction === 1 || s.direction === -1 || (CT.ni.min === 0 && s.big);                  // a big story with no clear direction (a scheduled release) still gets a marker
+        if (s.clusterLead === false) return;                                                                  // D58: one marker per event; the lead story carries "+N more sources"
+        if (!dirOk ||!isNum(s.ts) || (CT.ni.min === 0 ? !s.big : s.magnitude < CT.ni.min) || s.ts < t0 || s.ts >= t1) return;
+        var t = Math.floor(s.ts / tf) * tf, k = t + ":" + s.direction;
+        (agg[k] = agg[k] || { time: t, dir: s.direction, rows: [] }).rows.push(s);
+      });
+      // At most ONE marker per bar per direction: the strongest story; size from the summed weight; the tooltip lists the rest.
+      Object.keys(agg).forEach(function (k) {
+        var a = agg[k], w = 0;
+        a.rows.sort(function (x, y) { return (y.magnitude - x.magnitude) || (y.ts - x.ts); });
+        a.rows.forEach(function (r) { w += r.magnitude; });
+        a.weight = w;
+        (CT.niByTime[a.time] = CT.niByTime[a.time] || []).push(a);
+        list.push({ time: a.time, position: a.dir > 0 ? "belowBar" : a.dir < 0 ? "aboveBar" : "belowBar", shape: a.dir > 0 ? "arrowUp" : a.dir < 0 ? "arrowDown" : "circle", color: a.dir > 0 ? "#0f8a5f" : a.dir < 0 ? "#d23b3b" : "#d97706", size: niMarkSize(w), id: a.rows[0].id });
       });
       list.sort(function (a, b) { return a.time - b.time; });
     }
@@ -1739,11 +1880,19 @@
   }
   function ctNiTip(p) {
     if (!CT.niTip) return;
-    var rows = p && p.time !== undefined && p.point ? CT.niByTime[p.time] : null;
-    if (!rows || !rows.length) { CT.niTip.classList.add("hidden"); return; }
+    var rows = p && p.time !== undefined && p.point ? CT.niByTime[p.time] : null, rels = p && p.time !== undefined && p.point ? CT.relByTime[p.time] : null;
+    if ((!rows || !rows.length) && (!rels || !rels.length)) { CT.niTip.classList.add("hidden"); return; }
     clear(CT.niTip);
-    rows.slice(0, 4).forEach(function (s) {
-      CT.niTip.appendChild(h("div", { class: "nitiprow", text: (s.direction > 0 ? "▲ " : "▼ ") + s.magnitude + " " + s.category + " (" + s.horizon + ", " + (s.scorer === "claude" ? "model" : "rules") + "): " + s.title }));
+    (rels || []).forEach(function (r) {
+      var mv = ctRelMove(r);
+      CT.niTip.appendChild(h("div", { class: "nitiprow", text: r.kind + " release " + new Date(r.ts * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC" + (mv === null ? "" : ": price " + (mv > 0 ? "+" : mv < 0 ? "−" : "") + Math.abs(mv).toFixed(2) + "% in the first hour") + ". " + ((CT.rel.data && CT.rel.data.reason) || "") }));
+    });
+    (rows || []).forEach(function (a) {
+      a.rows.slice(0, 3).forEach(function (s) {
+        CT.niTip.appendChild(h("div", { class: "nitiprow", text: (s.direction > 0 ? "▲ " : s.direction < 0 ? "▼ " : "● ") + s.magnitude + " " + s.category + " (" + s.horizon + ", " + (s.scorer === "claude" ? "model" : "rules") + "): " + s.title + (s.clusterMore > 0 ? " (+" + s.clusterMore + " more source" + (s.clusterMore > 1 ? "s" : "") + ")" : "") }));
+        if (s.big) CT.niTip.appendChild(h("div", { class: "nitiprow faint", text: "   Why big: " + (s.bigReason || "flagged big") + (s.bigNote ? " · " + s.bigNote : "") }));
+      });
+      if (a.rows.length > 3) CT.niTip.appendChild(h("div", { class: "nitiprow faint", text: "+" + (a.rows.length - 3) + " more" }));
     });
     CT.niTip.classList.remove("hidden");
     CT.niTip.style.setProperty("left", Math.max(4, Math.min(p.point.x + 14, CT.box.clientWidth - 330)) + "px");
@@ -1754,7 +1903,9 @@
     if (!d) return;
     if (!d.ok) { box.appendChild(h("div", { class: "note faint ctrow", title: d.message || d.error || "", text: "News pressure: off" })); return; }
     var sc = d.scorer, p = d.pressure, col = p.score > 0 ? "good" : p.score < 0 ? "badc" : "";
-    box.appendChild(h("div", { class: "note ctrow " + col, title: d.signNote + " " + d.label, text: "News pressure: " + niSigned(p.score) + "/10 · " + p.n + " stories" }));
+    box.appendChild(h("div", { class: "note ctrow " + col, title: d.signNote + " " + d.label, text: "News pressure: " + niSigned(p.score) + "/10 · " + p.n + (isNum(p.nStories) && p.nStories !== p.n ? " events (" + p.nStories + " stories)" : " stories") }));
+    if (isNum(p.rawUnclustered) && isNum(p.raw) && Math.abs(p.rawUnclustered - p.raw) >= 0.5) box.appendChild(h("div", { class: "note ctrow faint", title: (d.clusterNote || "") + " The raw sum (before the -10..+10 limit) is " + niSigned(p.raw) + " counting each event once, against " + niSigned(p.rawUnclustered) + " if every outlet's copy were added.", text: "Same event counted once: raw " + niSigned(p.raw) + " (was " + niSigned(p.rawUnclustered) + ")" }));
+    if (d.clusterError) box.appendChild(h("div", { class: "note ctrow badc", text: d.clusterError }));
     var chips = h("div", { class: "chips" });
     if (sc.workerStale) chips.appendChild(ctChip("News scorer idle", "The news-impact worker has not reported for " + (isNum(sc.workerAgeSeconds) ? Math.round(sc.workerAgeSeconds / 60) + " min" : "a long time") + ". It starts with trade.sh (not with --no-news-impact). Scores shown are the last ones it wrote.", false));
     else if (sc.mode !== "claude") chips.appendChild(ctChip("Rule scorer", "Keyword-rule fallback is scoring (config/news_impact_rules.json)" + (sc.reason ? ": " + sc.reason : "") + ". The claude CLI is not scoring right now.", false));
@@ -1771,9 +1922,12 @@
     box.appendChild(h("div", { class: "note ctrow faint", title: detail, text: line }));
     var mk = h("input", { type: "checkbox", "aria-label": "Show news markers on the chart", onchange: function (e) { CT.ni.on = e.target.checked; ctPrefSet("nimark", CT.ni.on ? "1" : "0"); ctNiMarkers(); } });
     mk.checked = !!CT.ni.on;
-    var sel = h("select", { "aria-label": "Minimum marker magnitude", title: "Show markers of at least this magnitude (1 small, 2 clear, 3 large)", onchange: function (e) { CT.ni.min = parseInt(e.target.value, 10); ctPrefSet("nimin", CT.ni.min); ctNiMarkers(); } });
-    [1, 2, 3].forEach(function (m) { var o = h("option", { value: String(m), text: "≥ " + m }); if (m === CT.ni.min) o.selected = true; sel.appendChild(o); });
-    box.appendChild(h("div", { class: "controls" }, h("label", { class: "tfl", title: "Chart markers: ▲ green bullish, ▼ red bearish, size by magnitude; hover a bar for the headline" }, mk, " Markers"), sel));
+    var sel = h("select", { "aria-label": "Which stories get a marker", title: "Big only (default): stories rated magnitude 3, or the scheduled CPI/FOMC release itself, each with the reason on hover. The other options show every story of at least that magnitude (1 small, 2 clear, 3 large). One marker per bar per direction.", onchange: function (e) { CT.ni.min = e.target.value === "big" ? 0 : parseInt(e.target.value, 10); ctPrefSet("nimin", e.target.value); ctNiMarkers(); } });
+    [["big", "Big only (default)"], ["1", "≥ 1"], ["2", "≥ 2"], ["3", "≥ 3"]].forEach(function (m) { var o = h("option", { value: m[0], text: m[1] }); if ((m[0] === "big" && CT.ni.min === 0) || m[0] === String(CT.ni.min)) o.selected = true; sel.appendChild(o); });
+    var rl = h("input", { type: "checkbox", "aria-label": "Show past CPI and FOMC releases on the chart", onchange: function (e) { CT.rel.on = e.target.checked; ctPrefSet("nirel", CT.rel.on ? "1" : "0"); ctNiMarkers(); } });
+    rl.checked = !!CT.rel.on;
+    box.appendChild(h("div", { class: "controls" }, h("label", { class: "tfl", title: "Chart markers: ▲ green bullish, ▼ red bearish, ● orange circle: big but direction unclear; hover a bar for the headline and the reason it is big" }, mk, " Markers"), sel));
+    box.appendChild(h("div", { class: "controls" }, h("label", { class: "tfl", title: "Small grey squares on past bars at every CPI and FOMC release time (history to 2025-09, calendar from 2026-10). Hover for how price moved in the first hour. Direction is not predictable; volatility is higher." }, rl, " CPI/FOMC releases")));
   }
   function ctMacroDraw() {
     var box = ctBody("macro"); if (!box) return;
@@ -1816,7 +1970,7 @@
       box.appendChild(h("div", { class: "newsrow" }, newsLink(it, it.title), h("span", { class: "faint", text: " " + it.source + ", " + newsAge(it.ageMinutes) })));
     });
   }
-  function ctSide() { ctMacroDraw(); ctAlertsDraw(); ctNewsDraw(); ctReachDraw(); }
+  function ctSide() { ctMacroDraw(); ctAlertsDraw(); ctNewsDraw(); ctRegSide(); ctClkDraw(); ctVpSide(); ctReachDraw(); }
 
   // Reach probability (decision D51): MODEL first-passage probability of touching each visible level within 1, 4 and 24 hours, next to the plain recent-history rate. Untested, no edge claim.
   function ctReachVisible(lv) {
@@ -1846,6 +2000,49 @@
     (r.notes || []).forEach(function (n) { box.appendChild(h("div", { class: "chips" }, ctChip("Note", n, false))); });
     box.appendChild(h("div", { class: "note faint ctrow", title: r.label + " Volatility " + pct(r.sigmaHour, 2) + " per sqrt(hour) from the last " + r.volWindowHours + " hourly returns. " + r.method, text: "% touch: model · recent" }));
   }
+  var REG_NAMES = { TREND_UP: "TREND UP", TREND_DOWN: "TREND DOWN", RANGE: "RANGE", HIGH_VOL: "HIGH VOL" };
+  function ctLoadRegime() {
+    api("/api/quant/regime?live=1").then(function (d) { if (S.tab !== "chart") return; CT.reg.data = d; ctRegSide(); ctRegDraw(); })
+      .catch(function (e) { CT.reg.data = { ok: false, error: "Could not load the regime (" + e.message + ")." }; ctRegSide(); ctRegDraw(); });
+  }
+  function ctRegSide() {
+    var box = ctBody("regime"); if (!box) return;
+    var d = CT.reg.data;
+    if (!d) { box.appendChild(h("div", { class: "note", text: "Loading…" })); return; }
+    if (d.ok === false || !d.current) { box.appendChild(h("div", { class: "note", text: d.error || "No regime yet." })); return; }
+    var stay = isNum(d.expectedStayHours) ? " (expected stay ~" + Math.round(d.expectedStayHours) + "h)" : "";
+    box.appendChild(h("div", { class: "note ctrow regnow", title: "Rule-based regime of the last closed hourly candle. Expected stay: " + (d.expectedStaySource || "") + ". In-sample, not proven.", text: "Regime now: " + (REG_NAMES[d.current] || d.current) + stay }));
+    if (d.next4h) {                                                       // Q3 (D59): the 4-hour forecast from the historical matrix, most likely first
+      var ABBR = { TREND_UP: "UP", TREND_DOWN: "DOWN", RANGE: "RANGE", HIGH_VOL: "HV" };
+      var parts = Object.keys(d.next4h).sort(function (a, b) { return d.next4h[b] - d.next4h[a]; }).filter(function (k) { return d.next4h[k] >= 0.01; }).map(function (k) { return ABBR[k] + " " + Math.round(d.next4h[k] * 100) + "%"; });
+      box.appendChild(h("div", { class: "note ctrow regnext", title: "Chance of each regime 4 hours after the last closed hourly candle (row of the hourly table raised to the 4th power, not a live clock), from the hourly transition table of 2024-10 to 2025-09 raised to the 4th power (Quant lab, Regime forecast). It describes how regimes behaved in that year; it is not a signal. In-sample, not proven.", text: "4 h after the last closed hour: " + parts.join(" · ") }));
+    }
+    box.appendChild(h("div", { class: "note faint ctrow", text: d.currentSince ? "since " + new Date(d.currentSince * 1000).toISOString().slice(5, 16).replace("T", " ") + " UTC · in-sample, not proven" : "in-sample, not proven" }));
+  }
+  // The thin regime band under the price. Each run is placed with the chart's own time scale (timeToCoordinate), so it follows zoom and scroll.
+  function ctRegDraw() {
+    var band = CT.reg.band; if (!band) return;
+    var d = CT.reg.data, on = !!CT.regOn;
+    band.classList.toggle("hidden", !on);
+    if (!on) { ctChartFit(); return; }
+    clear(band);
+    if (!d || !d.ribbon || !CT.chart || !CT.tfSec) return;
+    var w = CT.box.clientWidth, pw = 0;
+    try { pw = CT.chart.priceScale("right").width(); } catch (e) {}
+    var plot = Math.max(10, w - pw), ts = CT.chart.timeScale(), step = CT.tfSec;
+    var svg = sv("svg", { "class": "regsvg", width: String(w), height: "10", viewBox: "0 0 " + w + " 10", preserveAspectRatio: "none" });
+    function X(t) { var c = ts.timeToCoordinate(Math.floor(t / step) * step); return c === null || c === undefined ? null : c; }
+    var first = CT.candles.length ? CT.candles[0][0] : 0, lastT = CT.candles.length ? CT.candles[CT.candles.length - 1][0] + step : 0;
+    d.ribbon.forEach(function (r) {
+      if (r[1] <= first || r[0] >= lastT) return;
+      var a = r[0] <= first ? 0 : X(r[0]), b = r[1] >= lastT ? plot : X(r[1]);
+      if (a === null || b === null) return;
+      a = Math.max(0, a); b = Math.min(plot, b);
+      if (b <= a) return;
+      svg.appendChild(sv("rect", { "class": "rg rg" + r[2], x: a.toFixed(1), y: "0", width: (b - a).toFixed(1), height: "10" }));
+    });
+    band.appendChild(svg);
+  }
   function ctLoadReach() {
     api("/api/reach?symbol=BTCUSDT" + (CT.gex.on ? "&gex=1" : "")).then(function (d) { if (S.tab !== "chart") return; CT.reach = d; ctSide(); })
       .catch(function () { CT.reach = { ok: false, error: "Could not load the reach estimate." }; ctSide(); });
@@ -1856,6 +2053,8 @@
   }
   function renderChart() {
     ctStop();
+    var tfm = /[#&]tf=(1m|5m|15m|1h|4h|1d)(?:&|$)/.exec(location.hash);          // #chart&tf=1h opens the chart on that timeframe (a link, not stored)
+    if (tfm) CT.tf = tfm[1];
     var v = clear(document.getElementById("view-chart"));
     var bar = h("div", { class: "controls ctbar" });
     function seg(items, cur, on) {
@@ -1872,8 +2071,13 @@
         return h("label", { class: "tfl" }, c, " " + label);
       }
       bar.appendChild(chk("Volume", "vol", function () { if (CT.volS) CT.volS.applyOptions({ visible: CT.vol }); }));
-      bar.appendChild(chk("EMA50/200", "ema", function () { if (CT.e50) { CT.e50.applyOptions({ visible: CT.ema }); CT.e200.applyOptions({ visible: CT.ema }); } }));
+      bar.appendChild(chk("EMA", "ema", function () { if (CT.e50) { CT.e50.applyOptions({ visible: CT.ema }); CT.e200.applyOptions({ visible: CT.ema }); } }));
       bar.appendChild(chk("RSI 14", "rsi", ctApplyRsi));
+      bar.appendChild(chk("Regime", "regOn", ctRegDraw));
+      var vpc = h("input", { type: "checkbox", "aria-label": "Show the volume profile", onchange: function (e) { CT.vp.on = e.target.checked; ctPrefSet("vpon", CT.vp.on ? "1" : "0"); ctVpLoad(); } }); vpc.checked = !!CT.vp.on;
+      var vps = h("select", { "aria-label": "Volume profile lookback", title: "Lookback of the volume profile: 1 day (5-minute candles), 5 days (15-minute) or 20 days (hourly), from the same live feed as the chart", onchange: function (e) { CT.vp.days = parseInt(e.target.value, 10); ctPrefSet("vpdays", CT.vp.days); ctVpLoad(); } });
+      [1, 5, 20].forEach(function (n) { var o = h("option", { value: String(n), text: n + (n === 1 ? " day" : " days") }); if (n === CT.vp.days) o.selected = true; vps.appendChild(o); });
+      bar.appendChild(h("label", { class: "tfl vpbar", title: "Volume profile: horizontal histogram at the right edge of the chart with the POC (red) and the 70% value area (dashed). Zone labels then show a confluence score. In-sample, not proven." }, vpc, " Profile ", vps));
       bar.appendChild(h("span", { class: "muted", text: "Zones:" }));
       CT.autoBtn = h("button", { class: "segb", text: "Auto", title: "Choose the zone timeframes from the visible time span (one click returns to Auto)", onclick: function () { CT.auto = true; ctAutoUi(); try { ctApplyAuto(CT.chart.timeScale().getVisibleRange()); } catch (e) {} } });
       CT.autoLabel = h("span", { class: "muted", text: "" });
@@ -1893,6 +2097,8 @@
       var fpop = h("div", { class: "infopop abs hidden", text: foot });
       bar.appendChild(h("span", { class: "ctend" }, CT.panelBtn, ctInfo(foot, fpop), fpop)); ctApplyLayout();
     }
+    CT.vp.on = ctPrefGet("vpon") === "1"; var vd = parseInt(ctPrefGet("vpdays"), 10); CT.vp.days = vd === 1 || vd === 5 || vd === 20 ? vd : 5;
+    var vpm = /[#&]vp=(1|5|20)(?:&|$)/.exec(location.hash); if (vpm) { CT.vp.on = true; CT.vp.days = parseInt(vpm[1], 10); }          // #chart&tf=1h&vp=5 opens the chart with the volume profile on (a link, not stored)
     rebuildBar();
     v.appendChild(bar);
     CT.toolbar = h("div", { class: "ctrail", role: "toolbar", "aria-label": "Drawing tools" });
@@ -1913,15 +2119,22 @@
               news: ctSec("news", "News", true, "Latest headlines from Google News RSS (outlet names in each row). Links open in a new tab."),
               press: ctSec("press", "Pressure", true, "Context, untested. CVD from Binance taker volume (cumulative from the first loaded bar), Coinbase premium % (Coinbase BTC-USD against Binance BTCUSDT), open-interest change % and funding. Descriptive public data, not a tested signal."),
               gex: ctSec("gex", "GEX", true, "Context, untested. BTC options gamma exposure from Deribit public data. The dealer sign is an assumption (hover the levels line for it). Not a tested signal."),
+              regime: ctSec("regime", "Regime", true, "Rule-based label of the latest closed hourly candle: trend up, trend down, range or high volatility (config/quant_regime.json, D57). The expected stay is the average length of that regime in the allowed year 2024-10 to 2025-09. Descriptive context, in-sample, not proven; not a signal."),
+              clock: ctSec("clock", "Session clock", true, "Q2 (D58). Volatility by UTC hour of the day over the allowed year 2024-10 to 2025-09, weekday or weekend as today is, with the Asia no-trade span shaded and the US open (DST aware), London fix and funding times marked. It shows how big moves usually are at this hour, never which way they go (hour-of-day returns do not persist). Descriptive, in-sample, not proven; the full version is in the Quant lab."),
+              vprof: ctSec("vprof", "Volume profile", true, "Q2 (D58). Tick 'Profile' in the top bar. POC = the price with the most volume in the lookback, value area = the band holding 70% of it. Each visible SR zone gets a confluence score (2 if it holds the POC, plus 1 if it holds a high-volume node; weights fixed in config/quant_q2.json) shown in its label. Context for how much weight a level deserves; descriptive, in-sample, not proven; not a signal."),
+              size: ctSec("size", "Size helper", true, "Q2 (D58). How many BTC CFD lots to trade so that a stop-out costs your planned pounds, using the ATR of the live candles. A calculator only: it reads no account, places no order and never touches the risk module. Contract size, minimum lot and the pound conversion are UNVERIFIED (config/cost_profiles.json). Lots are rounded down."),
               reach: ctSec("reach", "Reach", true, "Model first-passage probability of touching each visible level within 1h, 4h and 24h, next to the plain recent-history rate (overlapping starts). Untested, no edge claim.") };
-    CT.side = h("aside", { class: "ctside" }, CT.sec.macro.det, CT.sec.alerts.det, CT.sec.news.det, CT.sec.press.det, CT.sec.gex.det, CT.sec.reach.det);
-    CT.wrap = h("div", { class: "ctwrap" }, CT.toolbar, h("div", { class: "ctmain" }, CT.legend, CT.box), ctGrip(), CT.side);
+    CT.side = h("aside", { class: "ctside" }, CT.sec.macro.det, CT.sec.alerts.det, CT.sec.news.det, CT.sec.regime.det, CT.sec.clock.det, CT.sec.vprof.det, CT.sec.size.det, CT.sec.press.det, CT.sec.gex.det, CT.sec.reach.det);
+    CT.reg.band = h("div", { class: "regband hidden", title: "Regime of each hour: green trend up, red trend down, grey range, orange high volatility. In-sample, not proven." });
+    CT.wrap = h("div", { class: "ctwrap" }, CT.toolbar, h("div", { class: "ctmain" }, CT.legend, CT.box, CT.reg.band), ctGrip(), CT.side);
     var pw = parseInt(ctPrefGet("panelw"), 10); CT.panelW = isFinite(pw) ? pw : CT_PANEL_DEF; CT.panelOff = ctPrefGet("paneloff") === "1";
     v.appendChild(CT.wrap); ctApplyLayout();
     if (!ctBuild(CT.box)) { ctWarn(["The charting library did not load (/vendor/lightweight-charts.js). The page cannot draw the chart."], true); return; }
     CT.niTip = h("div", { class: "nitip hidden" }); CT.box.appendChild(CT.niTip);
-    CT.ni.on = ctPrefGet("nimark") !== "0"; var nm = parseInt(ctPrefGet("nimin"), 10); CT.ni.min = nm >= 1 && nm <= 3 ? nm : 2;
-    ctGexApply(CT.gex.data); ctSide(); ctGexDraw(); ctPressDraw(); ctLoadCandles(); ctLoadPressure(); ctLoadRadar(); ctLoadBrief(); ctLoadGex(); ctLoadNews(); ctLoadReach(); ctLoadNi();
+    CT.ni.on = ctPrefGet("nimark") !== "0"; var nm = parseInt(ctPrefGet("nimin"), 10); CT.ni.min = nm >= 1 && nm <= 3 ? nm : 0; CT.rel.on = ctPrefGet("nirel") !== "0";
+    ctGexApply(CT.gex.data); ctSide(); ctGexDraw(); ctPressDraw(); ctLoadCandles(); ctLoadPressure(); ctLoadRadar(); ctLoadBrief(); ctLoadGex(); ctLoadNews(); ctLoadReach(); ctLoadNi(); ctLoadCal(); ctLoadRegime(); ctLoadClock(); ctVpLoad();
+    if (window.TradeQuant && window.TradeQuant.sizeBox) { if (CT.sizeBox) CT.sizeBox.stop(); CT.sizeBox = window.TradeQuant.sizeBox({ compact: true }); CT.sec.size.body.appendChild(CT.sizeBox.el); CT.sizeBox.refresh(); }
+    CT.timers.push(setInterval(function () { if (S.tab === "chart") { ctClkDraw(); if (CT.sizeBox) CT.sizeBox.refresh(); if (CT.vp.on) ctVpLoad(); } }, 120000));
     CT.timers.push(setInterval(function () { if (S.tab === "chart") ctLoadNi(); }, 60000));
     CT.timers.push(setInterval(function () { if (S.tab === "chart") ctLoadCandles(); }, 10000));
     CT.timers.push(setInterval(function () { if (S.tab === "chart") ctLoadRadar(); }, 15000));
@@ -1930,6 +2143,8 @@
     CT.timers.push(setInterval(function () { if (S.tab === "chart") ctLoadNews(); }, 60000));
     CT.timers.push(setInterval(function () { if (S.tab === "chart") ctLoadReach(); }, 60000));
     CT.timers.push(setInterval(function () { if (S.tab === "chart") ctLoadPressure(); }, 30000));
+    CT.timers.push(setInterval(function () { if (S.tab === "chart") ctLoadRegime(); }, 300000));
+    CT.timers.push(setInterval(function () { if (S.tab === "chart") ctLoadCal(); }, 300000));
   }
 
   // ---------- Strategies tab: read-only render of context/strategies/*.md with a tiny safe markdown subset (headings, lists, bold). textContent only; no links, no HTML.
@@ -2137,6 +2352,11 @@
     if (window.TradeReplay && window.TradeReplay.render) window.TradeReplay.render(v);
     else v.appendChild(h("div", { class: "ntmsg bad", text: "The replay script did not load." }));
   }
+  function renderQuant() {
+    var v = clear(document.getElementById("view-quant"));
+    if (window.TradeQuant && window.TradeQuant.render) window.TradeQuant.render(v);
+    else v.appendChild(h("div", { class: "ntmsg bad", text: "The quant script did not load." }));
+  }
   function labTrim(root) {
     var els = root.querySelectorAll(".lead, .note");
     for (var i = 0; i < els.length; i++) {
@@ -2152,8 +2372,8 @@
   })();
 
   // ---------- routing
-  var LAB_TABS = ["journal", "forward", "overview", "runs", "compare", "periods", "conditions", "costs", "method", "replay", "alerts", "channels", "brief"];   // the research pages, all under the one Lab tab (hidden, never deleted)
-  var TABS = ["chart", "news", "strategies", "forward", "replay", "overview", "runs", "periods", "conditions", "compare", "costs", "alerts", "channels", "brief", "journal", "method"];
+  var LAB_TABS = ["journal", "forward", "overview", "runs", "compare", "periods", "conditions", "costs", "method", "replay", "quant", "alerts", "channels", "brief"];   // the research pages, all under the one Lab tab (hidden, never deleted)
+  var TABS = ["chart", "news", "strategies", "forward", "replay", "quant", "overview", "runs", "periods", "conditions", "compare", "costs", "alerts", "channels", "brief", "journal", "method"];
   function writeHash() {
     var cmp = S.compare.map(encodeURIComponent).join(","), t = S.tab;
     if (S.tab === "compare") { if (cmp) t = "compare=" + cmp; }
@@ -2186,6 +2406,7 @@
     if (inLab) S.lastLab = t;
     if (S.tab === "chart" && t !== "chart") ctStop();
     if (S.tab === "replay" && t !== "replay" && window.TradeReplay && window.TradeReplay.stop) window.TradeReplay.stop();
+    if (S.tab === "quant" && t !== "quant" && window.TradeQuant && window.TradeQuant.stop) window.TradeQuant.stop();
     document.getElementById("labnav").classList.toggle("hidden", !inLab);
     document.getElementById("statusbar").classList.toggle("hidden", ["overview", "runs", "compare", "periods", "conditions"].indexOf(t) < 0);
     var arch = document.getElementById("labarch"); if (arch) arch.open = ["alerts", "channels", "brief"].indexOf(t) >= 0;
@@ -2196,7 +2417,7 @@
     if (t !== "channels" && CH.timer) { clearInterval(CH.timer); CH.timer = null; }
     if (t !== "news" && NW.timer) { clearInterval(NW.timer); NW.timer = null; }
     if (t === "chart") renderChart(); else if (t === "news") renderNews(); else if (t === "strategies") renderStrategies(); else if (t === "overview") renderOverview(); else if (t === "runs") renderRuns(); else if (t === "method") renderMethod(); else if (t === "periods") renderPeriods();
-    else if (t === "conditions") renderConditions(); else if (t === "costs") renderCosts(); else if (t === "alerts") renderAlerts(); else if (t === "channels") renderChannels(); else if (t === "brief") renderBrief(); else if (t === "journal") renderJournal(); else if (t === "forward") renderForward(); else if (t === "replay") renderReplay(); else renderCompare();
+    else if (t === "conditions") renderConditions(); else if (t === "costs") renderCosts(); else if (t === "alerts") renderAlerts(); else if (t === "channels") renderChannels(); else if (t === "brief") renderBrief(); else if (t === "journal") renderJournal(); else if (t === "forward") renderForward(); else if (t === "replay") renderReplay(); else if (t === "quant") renderQuant(); else renderCompare();
     writeHash();
     window.scrollTo(0, 0);
   }

@@ -32,6 +32,8 @@ from app.pressure import PressureView, SYMBOLS as PRESSURE_SYMBOLS   # noqa: E40
 from app.reach import ReachView,SYMBOLS as REACH_SYMBOLS   # noqa: E402  (model reach probabilities of chart levels, live context only, D51)
 from app.news import NewsView                  # noqa: E402  (headlines from Google News RSS, fetched server-side, live display only, D50)
 from app.news_impact import NewsImpactView   # noqa: E402  (reads the cache files of the news-impact worker; never calls the claude CLI, D53)
+from app import news_history                 # noqa: E402  (D56: reads data/news_history/*.json and one config file only; GET /api/news-history)
+from app.quant import QuantView                 # noqa: E402  (Q1, D57: Monte Carlo and regime panels; historical windows only, never the sealed holdout)
 from app.replay import ReplayView               # noqa: E402  (historical candles for practice replay; never the sealed holdout, D54/D55)
 from app.strategies import StrategiesView     # noqa: E402  (read-only view of context/strategies)
 from app.journal import JournalView            # noqa: E402  (read-only view of the trade journal file, work order 6)
@@ -48,10 +50,12 @@ STATIC = {                                   # URL path -> (file name, content t
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/app.css": ("app.css", "text/css; charset=utf-8"),
     "/replay.js": ("replay.js", "text/javascript; charset=utf-8"),
+    "/quant.js": ("quant.js", "text/javascript; charset=utf-8"),
     "/vendor/lightweight-charts.js": ("vendor/lightweight-charts.standalone.production.js", "text/javascript; charset=utf-8"),   # vendored TradingView Lightweight Charts 5.3.0, Apache-2.0
     "/vendor/lightweight-charts-drawing.js": ("vendor/lightweight-charts-drawing-0.9.0.umd.js", "text/javascript; charset=utf-8"),   # vendored drawing tools 0.9.0, MIT (D47)
 }
 MAX_QUERY = 2000
+QUANT_MAX_QUERY = 14500          # only /api/quant/montecarlo: up to 1000 pasted numbers of at most 12 characters (13000 with commas) plus the other parameters, in one bounded GET parameter (D57, amended)
 MAX_BODY = 8192
 MAX_RESPONSE = 6_000_000
 MAX_COMPARE = 4
@@ -70,7 +74,7 @@ class AppServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True       # fast restart after Ctrl-C; a live listener is detected separately by port_in_use()
 
-    def __init__(self, port, store, run_paths=None, enable_runs=False, views=None, channels=None, brief=None, journal=None, candles=None, strategies=None, gex=None, news=None, reach=None, pressure=None, news_impact=None, replay=None):
+    def __init__(self, port, store, run_paths=None, enable_runs=False, views=None, channels=None, brief=None, journal=None, candles=None, strategies=None, gex=None, news=None, reach=None, pressure=None, news_impact=None, replay=None, quant=None):
         super().__init__((HOST, port), Handler)
         self.store = store
         self.brief = brief if brief is not None else BriefView()
@@ -84,6 +88,7 @@ class AppServer(ThreadingHTTPServer):
         self.pressure = pressure if pressure is not None else PressureView(self.candles)
         self.news_impact = news_impact if news_impact is not None else NewsImpactView()
         self.replay = replay if replay is not None else ReplayView()
+        self.quant = quant if quant is not None else QuantView(candles=self.candles)
         self.views = views if views is not None else Views(store)
         self.enable_runs = bool(enable_runs and run_paths is not None)
         self.run_paths = run_paths
@@ -233,7 +238,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self._gate():
             return
         raw = self.path
-        if len(raw) > MAX_QUERY + 200 or not raw.startswith("/") or "\\" in raw or "\x00" in raw:
+        cap = QUANT_MAX_QUERY if raw.startswith("/api/quant/montecarlo?") else MAX_QUERY
+        if len(raw) > cap + 200 or not raw.startswith("/") or "\\" in raw or "\x00" in raw:
             self._deny(400, "bad request")
             return
         try:
@@ -241,7 +247,7 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             self._deny(400, "bad request")
             return
-        if len(parts.query) > MAX_QUERY:
+        if len(parts.query) > (QUANT_MAX_QUERY if parts.path == "/api/quant/montecarlo" else MAX_QUERY):
             self._deny(414, "uri too long")
             return
         path = parts.path
@@ -321,6 +327,41 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(code, body)
             elif path == "/api/replay/channels":
                 code, body = self.server.replay.channels(parts.query)
+                self._json(code, body)
+            elif path == "/api/quant/regime":
+                code, body = self.server.quant.regime(parts.query)
+                self._json(code, body)
+            elif path == "/api/quant/montecarlo":
+                code, body = self.server.quant.montecarlo(parts.query)
+                self._json(code, body)
+            elif path == "/api/quant/clock":                    # Q2, D58
+                code, body = self.server.quant.clock(parts.query)
+                self._json(code, body)
+            elif path == "/api/quant/size":
+                code, body = self.server.quant.size(parts.query)
+                self._json(code, body)
+            elif path == "/api/quant/profile":
+                code, body = self.server.quant.profile(parts.query)
+                self._json(code, body)
+            elif path == "/api/quant/confluence":
+                code, body = self.server.quant.confluence(parts.query)
+                self._json(code, body)
+            elif path == "/api/quant/forecast":                 # Q3, D59
+                code, body = self.server.quant.forecast(parts.query)
+                self._json(code, body)
+            elif path == "/api/quant/momentum":
+                code, body = self.server.quant.momentum(parts.query)
+                self._json(code, body)
+            elif path == "/api/quant/grid":
+                code, body = self.server.quant.grid(parts.query)
+                self._json(code, body)
+            elif path == "/api/news-calendar":
+                if parts.query:                                 # no parameter exists: one local calendar
+                    self._json(400, {"error": "unexpected parameter"})
+                else:
+                    self._json(200, news_history.calendar())
+            elif path == "/api/news-history":
+                code, body = news_history.get(parts.query)      # whitelisted params (category, limit) are validated inside the view
                 self._json(code, body)
             elif path == "/api/news-impact":
                 if parts.query:                                 # no parameter exists: the server reads one fixed cache folder
