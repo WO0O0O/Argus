@@ -28,7 +28,11 @@ Argus, the hundred-eyed watchman. A local BTC trading cockpit that watches chart
 |---|---|---|
 | ![News](docs/img/news.png) | ![Strategies](docs/img/strategies.png) | ![Replay](docs/img/replay.png) |
 
-![Quant lab](docs/img/quant.png)
+![Quant lab: regimes and forecast](docs/img/quant.png)
+
+![Quant lab: momentum test and strategy grid](docs/img/quant_grid.png)
+
+![Quant lab: Monte Carlo](docs/img/quant_mc.png)
 
 ## Architecture
 

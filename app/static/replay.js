@@ -137,7 +137,7 @@
   var NS = "http://www.w3.org/2000/svg";
   var TFS = { "1m": 60, "5m": 300, "15m": 900, "1h": 3600, "4h": 14400, "1d": 86400 };
   var TF_LIST = ["1m", "5m", "15m", "1h", "4h", "1d"];
-  var CAMPAIGN_RISK_GBP = 145, DAILY_LOSS_GBP = 300;
+  var CAMPAIGN_RISK_GBP = 100, DAILY_LOSS_GBP = 200;          // example values only: replace them with your own limits; the replay only warns, it never blocks
   function h(tag, attrs) {
     var e = document.createElement(tag);
     if (attrs) for (var k in attrs) {
@@ -463,11 +463,11 @@
     if (hr < 8) out.push("Asia block: 00:00 to 08:00 UTC is a no-trade window in your rules (cursor " + two(hr) + ":xx).");
     var day = Math.floor(S.cursor / DAY), dayPnl = 0;
     S.trades.forEach(function (t) { if (Math.floor(t.exitT / DAY) === day) dayPnl += t.pnlUsd * g; });
-    if (dayPnl <= -DAILY_LOSS_GBP) out.push("Daily loss limit reached: £" + Math.abs(dayPnl).toFixed(0) + " lost today (limit £" + DAILY_LOSS_GBP + "). Your rule says stop entries.");
+    if (dayPnl <= -DAILY_LOSS_GBP) out.push("Daily loss limit reached: £" + Math.abs(dayPnl).toFixed(0) + " lost today (example limit £" + DAILY_LOSS_GBP + "). Stopping entries after a daily loss is a common rule.");
     var p = S.pos, lots = parseNum(S.ui.lots.value) || 0, stopV = p ? p.stop : null, entryP = p ? p.entryPrice : price;
     if (!p && price !== null) { var lv = levels(S, 1, price); stopV = lv.stop; }
     if (stopV === null && (p || lots)) out.push("No stop is set: the risk is unbounded.");
-    else if (stopV !== null && entryP) { var risk = Math.abs(entryP - stopV) * (p ? p.lots : lots) * g; if (risk > CAMPAIGN_RISK_GBP) out.push("Stop risk £" + risk.toFixed(0) + " exceeds the £" + CAMPAIGN_RISK_GBP + " campaign ceiling."); }
+    else if (stopV !== null && entryP) { var risk = Math.abs(entryP - stopV) * (p ? p.lots : lots) * g; if (risk > CAMPAIGN_RISK_GBP) out.push("Stop risk £" + risk.toFixed(0) + " exceeds the £" + CAMPAIGN_RISK_GBP + " example ceiling."); }
     return out;
   }
   function stats(S) { return Core.metrics(S.trades, S.eq); }
